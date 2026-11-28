@@ -9,19 +9,20 @@ with ZipFile(base) as old, ZipFile(result) as new:
     for n in names:
         a,b=old.read(n),new.read(n)
         if n=='AndroidManifest.xml':
-            before=struct.pack('<I',660311);after=struct.pack('<I',660312)
+            before=struct.pack('<I',660312);after=struct.pack('<I',660313)
             assert a.count(before)==1 and b==a.replace(before,after)
         elif n=='classes6.dex': assert b==Path('patches/home-pill-glass-fix/classes6.dex').read_bytes() and a!=b
         else: assert a==b,n
-assert 'versionCode: 660312' in (decoded/'apktool.yml').read_text()
+assert 'versionCode: 660313' in (decoded/'apktool.yml').read_text()
 # Pill background is the untouched native Smart Search glass, same code path as All Apps.
 helper=(decoded/'smali_classes6/SLHomeSearch.smali').read_text()
 allparts=helper+''.join(f.read_text() for f in (decoded/'smali_classes6').glob('SLHomeSearch$*.smali'))
-for s in ('0x7f0d001d','LSLGlassCard;->setGlass(Landroid/view/View;)V','LSLGlassCard;->addView',
-          'LayoutInflater;->inflate','ViewGroup;->removeView','LinearLayout;->removeViewAt',
+for s in ('0x7f0d001d','LayoutInflater;->inflate','ViewGroup;->removeView','LinearLayout;->removeViewAt',
+          'Lginlemon/flower/glass/SLLiquidGlassDrawable;-><init>(Landroid/content/Context;Z)V',
+          'Lo8b;->g(Landroid/content/Context;)Z','Landroid/widget/FrameLayout;->setClipToOutline(Z)V',
           'SLPillPosition;->top(','LSLHomeSearch$1;'):
     assert s in helper,s
-for s in ('SLLiquidGlassDrawable','GradientDrawable','SearchBarWidget','SLGlassEmpty'):
+for s in ('SLGlassCard','GradientDrawable','SearchBarWidget','SLGlassEmpty'):
     assert s not in helper,s
 # Smooth open: pill glides down/fades, the native panel fades in, both with bounded safety resets.
 for s in ('Landroid/view/animation/DecelerateInterpolator;-><init>()V',
@@ -36,8 +37,6 @@ assert 'Lginlemon/flower/HomeScreen;->H()V' in (decoded/'smali_classes6/SLHomeSe
 xml=ET.parse(decoded/'res/layout/drawer_bottom_search.xml').getroot()
 assert xml.tag=='ginlemon.flower.glass.SLDrawerSearchLayout'
 assert [x.tag for x in xml[1]]==['ImageView','TextView','ImageButton']
-render=(decoded/'smali/qv9.smali').read_text()
-assert 'LSLGlassCard;' in render and 'LSLGlassEmpty;->content' in render
 assert 'SLSearchAnimation' not in (decoded/'smali/ginlemon/flower/searchPanel/SearchPanel.smali').read_text()
 assert 'getTopFadingEdgeStrength()F' not in (decoded/'smali/ginlemon/flower/panels/drawer/view/GridRecyclerView.smali').read_text()
-print('PASS: native Smart Search glass kept, only the home pill animates and fades; every other APK entry preserved')
+print('PASS: pill keeps a visible liquid-glass capsule and the smooth open; every other APK entry preserved')

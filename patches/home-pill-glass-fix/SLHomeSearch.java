@@ -43,27 +43,26 @@ public final class SLHomeSearch extends FrameLayout implements View.OnLayoutChan
         setClickable(true);setFocusable(true);
         String label=getContext().getString(0x7f1306ba);
         setContentDescription(label);
-        // Inflate the same native glass wrapper used by the All Apps search bar.
-        // Its widget is tagged all_apps_search so it never overwrites the real home style.
-        ViewGroup glass=(ViewGroup)LayoutInflater.from(getContext()).inflate(0x7f0d001d,root,false);
-        View widget=glass.getChildAt(0);
-        LinearLayout row=(LinearLayout)glass.getChildAt(1);
-        glass.removeView(row);
+        // Reuse the native Smart Search row (icon, text, theme tint). Its Compose
+        // glass renders nothing outside the All Apps container, so the capsule
+        // surface is the launcher's own liquid glass drawable instead.
+        ViewGroup nativeBar=(ViewGroup)LayoutInflater.from(getContext()).inflate(0x7f0d001d,root,false);
+        LinearLayout row=(LinearLayout)nativeBar.getChildAt(1);
+        nativeBar.removeView(row);
         row.removeViewAt(2); // The reference pill has no microphone.
         ImageView icon=(ImageView)row.getChildAt(0);
-        LinearLayout.LayoutParams iconParams=new LinearLayout.LayoutParams(dp(13),dp(13));
-        icon.setLayoutParams(iconParams);
+        icon.setLayoutParams(new LinearLayout.LayoutParams(dp(13),dp(13)));
         TextView text=(TextView)row.getChildAt(1);
         LinearLayout.LayoutParams textParams=new LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT,LayoutParams.WRAP_CONTENT);
         textParams.setMarginStart(dp(4));text.setLayoutParams(textParams);
         text.setTextSize(12);text.setSingleLine(true);text.setIncludeFontPadding(false);
         row.setGravity(Gravity.CENTER);row.setPadding(dp(10),dp(4),dp(10),dp(4));row.setMinimumHeight(dp(28));
         row.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        glass.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        // This existing launcher card suppresses the native search-provider logo
-        // while preserving the Smart Search glass and measuring it behind the row.
-        SLGlassCard capsule=new SLGlassCard(getContext());
-        capsule.setGlass(glass);
+        FrameLayout capsule=new FrameLayout(getContext());
+        boolean dark;
+        try { dark=o8b.g(getContext()); } catch (Throwable ignored) { dark=false; }
+        capsule.setBackground(new ginlemon.flower.glass.SLLiquidGlassDrawable(getContext(),!dark));
+        capsule.setClipToOutline(true);
         capsule.addView(row,new FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT,LayoutParams.WRAP_CONTENT,Gravity.CENTER));
         addView(capsule,new FrameLayout.LayoutParams(LayoutParams.WRAP_CONTENT,LayoutParams.WRAP_CONTENT,Gravity.CENTER));
         OnClickListener openSearch=new OnClickListener() { @Override public void onClick(View v) {
@@ -82,7 +81,7 @@ public final class SLHomeSearch extends FrameLayout implements View.OnLayoutChan
         }};
         setOnClickListener(openSearch);
         row.setOnClickListener(openSearch);
-        widget.setOnClickListener(openSearch);
+        capsule.setOnClickListener(openSearch);
         setVisibility(INVISIBLE);
     }
 
