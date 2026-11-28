@@ -1,4 +1,4 @@
-"""Replace only the pill helper and version code in the 660309 APK."""
+"""Replace only the pill helper and version code in the 660310 APK."""
 from pathlib import Path
 from zipfile import ZipFile
 import struct,sys
@@ -13,7 +13,7 @@ with ZipFile(source) as src, ZipFile(target,'w') as dst:
         data=src.read(entry)
         if name=='classes6.dex': data=dex.read_bytes()
         if name=='AndroidManifest.xml':
-            old=struct.pack('<I',660309);new=struct.pack('<I',660310)
+            old=struct.pack('<I',660310);new=struct.pack('<I',660311)
             assert data.count(old)==1
             i=data.index(old)
             assert data[i-4:i]==b'\x08\x00\x00\x10'

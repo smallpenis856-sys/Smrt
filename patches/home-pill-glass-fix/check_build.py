@@ -9,31 +9,26 @@ with ZipFile(base) as old, ZipFile(result) as new:
     for n in names:
         a,b=old.read(n),new.read(n)
         if n=='AndroidManifest.xml':
-            before=struct.pack('<I',660309);after=struct.pack('<I',660310)
+            before=struct.pack('<I',660310);after=struct.pack('<I',660311)
             assert a.count(before)==1 and b==a.replace(before,after)
         elif n=='classes6.dex': assert b==Path('patches/home-pill-glass-fix/classes6.dex').read_bytes() and a!=b
         else: assert a==b,n
-# Native renderer and glass wrapper are untouched; only the home helper dex changes.
-assert 'versionCode: 660310' in (decoded/'apktool.yml').read_text()
+assert 'versionCode: 660311' in (decoded/'apktool.yml').read_text()
+# The native Smart Search row, search layout, All Apps, GIFs and every resource stay untouched.
 xml=ET.parse(decoded/'res/layout/drawer_bottom_search.xml').getroot()
-assert xml.tag=='ginlemon.flower.glass.SLDrawerSearchLayout'
-assert xml[0].tag=='ginlemon.flower.widgets.searchbar.SearchBarWidget'
-assert xml[0].get('{http://schemas.android.com/apk/res/android}tag')=='all_apps_search'
 assert [x.tag for x in xml[1]]==['ImageView','TextView','ImageButton']
+assert 'GLASS_SEARCH' not in (decoded/'res/layout/drawer_bottom_search.xml').read_text()
 helper=(decoded/'smali_classes6/SLHomeSearch.smali').read_text()
-for s in ('0x7f0d001d','LSLGlassCard;->setGlass(Landroid/view/View;)V','LSLGlassCard;->addView',
-          'LayoutInflater;->inflate','ViewGroup;->removeView','LinearLayout;->removeViewAt',
-          'SLHomeSearch;->position()V','SLPillPosition;->top('):
+for s in ('0x7f0d001d','LayoutInflater;->inflate','ViewGroup;->removeView','LinearLayout;->removeViewAt',
+          'Lginlemon/flower/glass/SLLiquidGlassDrawable;-><init>(Landroid/content/Context;Z)V',
+          'Lo8b;->g(Landroid/content/Context;)Z','Landroid/widget/FrameLayout;->setClipToOutline(Z)V',
+          'SLHomeSearch;->position()V','SLPillPosition;->top(','LSLHomeSearch$1;'):
     assert s in helper,s
-# No hand-made pill drawing, and the empty foreground still needs this ancestry.
-assert 'GradientDrawable' not in helper and 'Capsule' not in helper
-assert 'setOnClickListener(Landroid/view/View$OnClickListener;)V' in helper
+# No native Compose search surface and no hand-made colour fills: the launcher's own glass drawable draws the pill.
+for s in ('SearchBarWidget;','SLGlassCard;','GradientDrawable','SLGlassEmpty'):
+    assert s not in helper,s
 assert 'Lginlemon/flower/HomeScreen;->H()V' in (decoded/'smali_classes6/SLHomeSearch$1.smali').read_text()
-render=(decoded/'smali/qv9.smali').read_text()
-assert 'LSLGlassCard;' in render and 'LSLGlassEmpty;->content' in render
-glass=(decoded/'smali/ginlemon/flower/glass/SLDrawerSearchLayout.smali').read_text()
-for s in ('homeGlassEnabled','homeRenderer','SearchBarWidget;->v(I)V','all_apps_search'):
-    assert s in glass,s
+assert (decoded/'smali/ginlemon/flower/glass/SLLiquidGlassDrawable.smali').exists()
 assert 'SLSearchAnimation' not in (decoded/'smali/ginlemon/flower/searchPanel/SearchPanel.smali').read_text()
 assert 'getTopFadingEdgeStrength()F' not in (decoded/'smali/ginlemon/flower/panels/drawer/view/GridRecyclerView.smali').read_text()
-print('PASS: home pill keeps the native Smart Search glass inside SLGlassCard (logo-suppressing ancestry); every other APK entry preserved')
+print('PASS: pill uses the launcher liquid glass drawable, no native logo/Compose surface; every other APK entry preserved')
