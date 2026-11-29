@@ -1,0 +1,73 @@
+--- a/smali_classes4/SLGlassClockView.smali
++++ b/smali_classes4/SLGlassClockView.smali
+@@ -1470,7 +1470,25 @@
+     goto :goto_0
+ .end method
+ 
+-.method private drawNativeGlass(Landroid/graphics/Canvas;)Z
++# The date uses the same renderer and clipping as the Tall Glass digits.
++.method private drawNativeDate(Landroid/graphics/Canvas;Ljava/lang/String;FFLandroid/graphics/Paint;)Z
++    .locals 7
++    move-object v0, p5
++    move-object v1, p2
++    const/4 v2, 0x0
++    invoke-virtual {p2}, Ljava/lang/String;->length()I
++    move-result v3
++    move v4, p3
++    move v5, p4
++    new-instance v6, Landroid/graphics/Path;
++    invoke-direct {v6}, Landroid/graphics/Path;-><init>()V
++    invoke-virtual/range {v0 .. v6}, Landroid/graphics/Paint;->getTextPath(Ljava/lang/String;IIFFLandroid/graphics/Path;)V
++    invoke-direct {p0, p1, v6}, LSLGlassClockView;->drawNativeGlass(Landroid/graphics/Canvas;Landroid/graphics/Path;)Z
++    move-result v0
++    return v0
++.end method
++
++.method private drawNativeGlass(Landroid/graphics/Canvas;Landroid/graphics/Path;)Z
+     .locals 10
+ 
+     iget-boolean v0, p0, LSLGlassClockView;->previewMode:Z
+@@ -1516,9 +1534,7 @@
+ 
+     move-result v7
+ 
+-    iget-object v1, p0, LSLGlassClockView;->allDigitsPath:Landroid/graphics/Path;
+-
+-    invoke-virtual {p1, v1}, Landroid/graphics/Canvas;->clipPath(Landroid/graphics/Path;)Z
++    invoke-virtual {p1, p2}, Landroid/graphics/Canvas;->clipPath(Landroid/graphics/Path;)Z
+ 
+     move-object v1, p1
+ 
+@@ -4772,7 +4788,21 @@
+ 
+     iget-object v5, p0, LSLGlassClockView;->datePaint:Landroid/graphics/Paint;
+ 
++    sget v6, LSLGlassClockView;->sStyle:I
++    const/4 v7, 0x6
++    if-ne v6, v7, :date_fallback
++    move-object v6, p0
++    move-object v7, p1
++    move-object v8, v2
++    move v9, v3
++    move v10, v4
++    move-object v11, v5
++    invoke-direct/range {v6 .. v11}, LSLGlassClockView;->drawNativeDate(Landroid/graphics/Canvas;Ljava/lang/String;FFLandroid/graphics/Paint;)Z
++    move-result v6
++    if-nez v6, :date_done
++    :date_fallback
+     invoke-virtual {p1, v2, v3, v4, v5}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
++    :date_done
+ 
+     :cond_7
+     const/high16 v2, 0x437f0000    # 255.0f
+@@ -4903,7 +4933,9 @@
+     goto :goto_1
+ 
+     :cond_a
+-    invoke-direct {p0, p1}, LSLGlassClockView;->drawNativeGlass(Landroid/graphics/Canvas;)Z
++    iget-object v3, p0, LSLGlassClockView;->allDigitsPath:Landroid/graphics/Path;
++
++    invoke-direct {p0, p1, v3}, LSLGlassClockView;->drawNativeGlass(Landroid/graphics/Canvas;Landroid/graphics/Path;)Z
+ 
+     move-result v3
+ 
