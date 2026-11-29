@@ -1,0 +1,7 @@
+# More responsive Tall Glass motion (660307)
+
+Based on `SmartLauncher-TallGlassDate.apk` (660306). Apply `sensor.patch` to the decoded APK, bump versionCode to 660307, rebuild, align and sign.
+
+The accelerometer-driven horizontal digit translation now caps at 10 dp instead of 3 dp, reaches the cap at approximately 30 degrees of roll rather than 90 degrees, and uses a 0.3 low-pass factor with the game sensor delay. The 10-degree steady-state response is approximately 3.5 dp versus 0.5 dp before. The filter, rotation mapping, Tall-only/home-only routing, fallback and listener cleanup are otherwise unchanged. This is visible 2D parallax, not true 3D: the accelerometer detects gravity-relative side tilt, not turning the phone around a vertical axis while holding it upright. Date remains stationary. Large offsets can clip digits on unusually narrow clock views. The faster sensor sampling may increase power consumption while the clock is visible.
+
+`check.py <decoded-apk>` checks the constants, listener lifecycle, response and bounds; the signed APK was decoded and clock rendering and drawer wrapper matched 660306. Alignment and v2/v3 signatures passed. The signer matches 660306 (`abce463834f19c7dcf982396f06f3807f99bb321b1684d69d273875904df0676`), but not 660305 or earlier: those cannot update in place; uninstalling can erase launcher data, so verify a backup first. No device/emulator test was available; actual sensor response, clipping, usability and battery impact need hardware verification.
