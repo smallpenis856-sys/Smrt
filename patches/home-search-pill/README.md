@@ -15,3 +15,9 @@ The signed output was decoded and structurally checked for geometry, the isolate
 ## Restore glass bounds (660292)
 
 The 660291 empty Compose content removed the surface's measurable bounds on the reported device. Replace `SLPillEmptyContent.smali` with the file in `restore-glass/` and set versionCode to 660292. Its content is now a full-size transparent Compose Spacer, keeping the existing native glass renderer while avoiding a second icon or label. Signed APK decode confirms the spacer and its fill-size modifier are present, as well as pill geometry and version; v2/v3 signature and alignment passed. Visual rendering and touch behavior still require device verification.
+
+## Reference pill (660294)
+
+Starting from 660293, apply `reference-look/home-panel.patch`, copy `home_search_pill_surface.xml` into `res/drawable/` and set versionCode 660294. The home pill is 90 x 36 dp, centered 140 dp from the bottom, with a rounded translucent grey-blue gradient and subtle rim beneath the existing native glass widget. The added surface is a static translucent fallback, not live wallpaper blur/refraction; the native widget still follows its existing appearance settings. The fixed offset may not suit every dock configuration. Crystal Glass clock and other existing features are retained.
+
+Signed-APK decode confirms geometry, drawable, foreground and clock style. V2/v3 signature and ZIP alignment passed. No device or emulator was available to check visual matching, tap target, contrast or spacing.
