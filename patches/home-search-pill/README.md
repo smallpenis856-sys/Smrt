@@ -21,3 +21,9 @@ The 660291 empty Compose content removed the surface's measurable bounds on the 
 Starting from 660293, apply `reference-look/home-panel.patch`, copy `home_search_pill_surface.xml` into `res/drawable/` and set versionCode 660294. The home pill is 90 x 36 dp, centered 140 dp from the bottom, with a rounded translucent grey-blue gradient and subtle rim beneath the existing native glass widget. The added surface is a static translucent fallback, not live wallpaper blur/refraction; the native widget still follows its existing appearance settings. The fixed offset may not suit every dock configuration. Crystal Glass clock and other existing features are retained.
 
 Signed-APK decode confirms geometry, drawable, foreground and clock style. V2/v3 signature and ZIP alignment passed. No device or emulator was available to check visual matching, tap target, contrast or spacing.
+
+## Use the dock's native theme (660295)
+
+Based on 660294: apply the two `dock-theme/*.patch` files and copy `SLDockSearchPill.smali` into `smali/ginlemon/flower/glass/`, then set versionCode to 660295. The home pill uses a separate instance of the actual dock background view (`q33`), initialized with the same launcher theme renderer and refreshed from the same home-panel theme callback as the dock. The renderer's existing attach/detach and wallpaper-position tracking remain in use. It is drawn with a pill-radius equal to half the view height. The prior static gradient is no longer applied (its unused resource remains in the APK). No home search widget needs to be present to supply the effect.
+
+Signed-APK structural checks verify the dock view constructor, theme callback, layout and absence of the static background. Signature and ZIP alignment passed. No device or emulator was available; live theme changes, wallpaper movement, pill shape, visibility and touch behavior require device testing. 660295 retains the 660294 signing certificate.
