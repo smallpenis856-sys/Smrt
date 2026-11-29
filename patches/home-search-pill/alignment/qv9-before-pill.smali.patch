@@ -1,0 +1,21 @@
+--- a/smali/qv9.smali
++++ b/smali/qv9.smali
+@@ -157,6 +157,18 @@
+ 
+     invoke-direct/range {v8 .. v13}, Lol3;-><init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;I)V
+ 
++    # The home pill uses the native glass only; its own foreground provides icon and text.
++    iget-object p1, p0, Lqv9;->e:Lginlemon/flower/widgets/searchbar/SearchBarWidget;
++    invoke-virtual {p1}, Landroid/view/View;->getTag()Ljava/lang/Object;
++    move-result-object p1
++    const-string v1, "home_search_pill"
++    invoke-virtual {v1, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    move-result p1
++    if-eqz p1, :home_pill_content_done
++    new-instance v8, Lginlemon/flower/glass/SLPillEmptyContent;
++    invoke-direct {v8}, Lginlemon/flower/glass/SLPillEmptyContent;-><init>()V
++    :home_pill_content_done
++
+     const p1, 0x530dcb34    # 6.089996E11f
+ 
+     invoke-static {p1, v8, v7}, Lqb1;->C(ILts4;Lc52;)Lw12;

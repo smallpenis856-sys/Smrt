@@ -1,0 +1,16 @@
+--- a/smali/ginlemon/flower/glass/SLDrawerSearchLayout.smali
++++ b/smali/ginlemon/flower/glass/SLDrawerSearchLayout.smali
+@@ -49,6 +49,13 @@
+ 
+     if-nez v0, :cond_0
+ 
++    invoke-virtual {p0}, Landroid/view/View;->getTag()Ljava/lang/Object;
++    move-result-object v0
++    const-string v1, "home_search_pill"
++    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    move-result v0
++    if-nez v0, :cond_0
++
+     iget-object v0, p0, Lginlemon/flower/widgetUtils/compose/ViewWidgetComposableLayout;->D:Landroidx/lifecycle/ViewModel;
+ 
+     if-eqz v0, :cond_0

@@ -5,3 +5,9 @@ Build 660290 starts from `SmartLauncher-PrivacyOptionsRemoved.apk` (660289). App
 This adds a separate fixed-position home control rather than modifying or removing an existing user-placed search widget. Its fixed offset may overlap the dock, page indicator or widgets on some layouts; a dynamic dock anchor is not implemented. The existing bottom-docked search editor is unchanged. Screen, keyboard and visual behavior have not been tested on an Android device.
 
 The build was decoded to verify the home control, bottom editor constraints, and previous privacy UI change; signature and APK alignment were verified. This APK uses the same local certificate as build 660289, not the earlier 660288 certificate. The temporary key was not committed.
+
+## Alignment fix (660291)
+
+Apply the three patches in `alignment/` to a decoded 660290 APK, copy `SLPillEmptyContent.smali` to `smali/ginlemon/flower/glass/`, and set versionCode to 660291. The home pill is 88 x 40 dp, 128 dp from the bottom. Its tagged native widget renders glass with an empty content lambda, leaving exactly one foreground icon and label; it cannot overwrite the shared home appearance capture. Other search widgets keep their existing content. This addresses the observed overlay and dock contact without claiming pixel-perfect alignment on different screens.
+
+The signed output was decoded and structurally checked for geometry, the isolated content lambda, state capture exclusion and version; v2/v3 signatures and alignment were verified. Physical-device appearance and taps remain untested. The same local signing certificate as 660290 was used.
