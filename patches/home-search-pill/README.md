@@ -49,3 +49,7 @@ Signed-APK decode checks the icon, typography, restored dock surface and prefere
 ## Icon/text proportions (660299)
 
 Starting from 660298, apply `icon-proportions/home-panel.patch` and set versionCode to 660299. The home pill's magnifier changes from 16 to 14 dp and the label from 14 to 15 sp. Dock theme, size options and other search surfaces are unchanged. Signed-APK decode confirms these values and version; v2/v3 signature and alignment passed. No device/emulator was available to verify visual fit or larger accessibility font scales; the smallest pill can truncate longer translations.
+
+## Text alignment (660300)
+
+Based on 660299, apply `text-alignment/home-panel.patch` and set versionCode to 660300. Only the home pill label is translated up by 1 dp; the icon, hit area, glass and size options are unchanged. Signed-APK decode confirms the shift and version; signature and alignment passed. Visual alignment across font scales and devices was not tested.
