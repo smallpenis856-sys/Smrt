@@ -1,0 +1,21 @@
+--- a/smali_classes4/SLGlassClockHook.smali
++++ b/smali_classes4/SLGlassClockHook.smali
+@@ -196,6 +196,18 @@
+     return-void
+ .end method
+ 
++# ClockWidget calls this on the same theme update used by the host.
++.method public static onTheme(Landroid/view/ViewGroup;)V
++    .locals 1
++    if-eqz p0, :done
++    invoke-static {p0}, LSLGlassClockHook;->findClockView(Landroid/view/ViewGroup;)LSLGlassClockView;
++    move-result-object v0
++    if-eqz v0, :done
++    invoke-virtual {v0}, LSLGlassClockView;->updateNativeTheme()V
++    :done
++    return-void
++.end method
++
+ .method public static onSync(Landroid/view/ViewGroup;)V
+     .locals 1
+ 
