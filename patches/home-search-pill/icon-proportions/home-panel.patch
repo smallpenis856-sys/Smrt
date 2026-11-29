@@ -1,0 +1,13 @@
+--- a/res/layout/home_panel.xml
++++ b/res/layout/home_panel.xml
+@@ -7,8 +7,8 @@
+         <ginlemon.flower.homePanel.IndicatorView android:layout_gravity="center_horizontal" android:id="@id/page_indicator" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+         <ginlemon.flower.glass.SLDockSearchPill android:layout_gravity="bottom|center" android:tag="home_dock_pill" android:layout_width="80.0dip" android:layout_height="32.0dip" android:layout_marginBottom="140.0dip">
+             <LinearLayout android:gravity="center" android:orientation="horizontal" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="fill_parent" android:contentDescription="@string/search">
+-                <ImageView android:layout_width="16.0dip" android:layout_height="16.0dip" android:src="@drawable/ic_home_pill_search" android:tint="#fff5f1ed" android:importantForAccessibility="no" />
+-                <TextView android:textSize="14.0sp" android:textColor="#fff5f1ed" android:ellipsize="end" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/search" android:maxLines="1" android:importantForAccessibility="no" android:fontFamily="sans-serif-medium" android:layout_marginStart="4.0dip" />
++                <ImageView android:layout_width="14.0dip" android:layout_height="14.0dip" android:src="@drawable/ic_home_pill_search" android:tint="#fff5f1ed" android:importantForAccessibility="no" />
++                <TextView android:textSize="15.0sp" android:textColor="#fff5f1ed" android:ellipsize="end" android:gravity="center_vertical" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/search" android:maxLines="1" android:importantForAccessibility="no" android:fontFamily="sans-serif-medium" android:layout_marginStart="4.0dip" />
+             </LinearLayout>
+         </ginlemon.flower.glass.SLDockSearchPill>
+     </FrameLayout>

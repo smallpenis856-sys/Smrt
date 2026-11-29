@@ -45,3 +45,7 @@ Signed-APK checks confirm the overlay, adjusted content, dock renderer, outline 
 Based on 660297, apply `icon-reference/*.patch`, copy `ic_home_pill_search.xml` to `res/drawable/` and set versionCode to 660298. Only the home pill receives a thicker round magnifier with a short handle, 16 dp icon, 14 sp medium-weight text and 4 dp spacing. Android's sans-serif-medium is used as an approximation, not the iOS font or a pixel-exact copy. The prior dark overlay and outline suppression are removed, restoring the unaltered native dock renderer and its theme updates; adjustable size remains. Other search icons are untouched.
 
 Signed-APK decode checks the icon, typography, restored dock surface and preference listener; v2/v3 signature and ZIP alignment passed. No device/emulator was available to verify visual matching, text fitting, theme contrast or interaction.
+
+## Icon/text proportions (660299)
+
+Starting from 660298, apply `icon-proportions/home-panel.patch` and set versionCode to 660299. The home pill's magnifier changes from 16 to 14 dp and the label from 14 to 15 sp. Dock theme, size options and other search surfaces are unchanged. Signed-APK decode confirms these values and version; v2/v3 signature and alignment passed. No device/emulator was available to verify visual fit or larger accessibility font scales; the smallest pill can truncate longer translations.
