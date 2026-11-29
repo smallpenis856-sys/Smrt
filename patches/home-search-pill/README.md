@@ -39,3 +39,9 @@ The rebuilt APK was decoded and structurally checked for the three sizes, select
 Starting with 660296, apply both patches in `brown-reference/`, copy `home_search_pill_dim.xml` to `res/drawable/`, and set versionCode to 660297. The pill keeps the dock theme renderer and adjustable sizes, but overlays a translucent black rounded surface, uses warm-white text and a smaller icon, and suppresses only its own dock-renderer outline (including after theme updates). This is a dark tint over the dock effect, not an exact copy of the photo or the dock's unchanged colors; appearance varies with wallpaper and theme.
 
 Signed-APK checks confirm the overlay, adjusted content, dock renderer, outline suppression, size listener and version. Signature and ZIP alignment passed. No device/emulator was available for visual comparison, contrast or touch testing.
+
+## Reference icon and text (660298)
+
+Based on 660297, apply `icon-reference/*.patch`, copy `ic_home_pill_search.xml` to `res/drawable/` and set versionCode to 660298. Only the home pill receives a thicker round magnifier with a short handle, 16 dp icon, 14 sp medium-weight text and 4 dp spacing. Android's sans-serif-medium is used as an approximation, not the iOS font or a pixel-exact copy. The prior dark overlay and outline suppression are removed, restoring the unaltered native dock renderer and its theme updates; adjustable size remains. Other search icons are untouched.
+
+Signed-APK decode checks the icon, typography, restored dock surface and preference listener; v2/v3 signature and ZIP alignment passed. No device/emulator was available to verify visual matching, text fitting, theme contrast or interaction.
