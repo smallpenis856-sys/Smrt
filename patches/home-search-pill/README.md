@@ -11,3 +11,7 @@ The build was decoded to verify the home control, bottom editor constraints, and
 Apply the three patches in `alignment/` to a decoded 660290 APK, copy `SLPillEmptyContent.smali` to `smali/ginlemon/flower/glass/`, and set versionCode to 660291. The home pill is 88 x 40 dp, 128 dp from the bottom. Its tagged native widget renders glass with an empty content lambda, leaving exactly one foreground icon and label; it cannot overwrite the shared home appearance capture. Other search widgets keep their existing content. This addresses the observed overlay and dock contact without claiming pixel-perfect alignment on different screens.
 
 The signed output was decoded and structurally checked for geometry, the isolated content lambda, state capture exclusion and version; v2/v3 signatures and alignment were verified. Physical-device appearance and taps remain untested. The same local signing certificate as 660290 was used.
+
+## Restore glass bounds (660292)
+
+The 660291 empty Compose content removed the surface's measurable bounds on the reported device. Replace `SLPillEmptyContent.smali` with the file in `restore-glass/` and set versionCode to 660292. Its content is now a full-size transparent Compose Spacer, keeping the existing native glass renderer while avoiding a second icon or label. Signed APK decode confirms the spacer and its fill-size modifier are present, as well as pill geometry and version; v2/v3 signature and alignment passed. Visual rendering and touch behavior still require device verification.
