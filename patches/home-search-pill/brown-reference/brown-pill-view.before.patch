@@ -1,0 +1,21 @@
+--- a/smali/ginlemon/flower/glass/SLDockSearchPill.smali
++++ b/smali/ginlemon/flower/glass/SLDockSearchPill.smali
+@@ -121,6 +121,9 @@
+     if-eqz v0, :cond_0
+ 
+     invoke-virtual {v0, p1}, Lq33;->b(Lp7b;)V
++    iget-object v0, v0, Lq33;->i:Landroid/graphics/Paint;
++    const/4 p1, 0x0
++    invoke-virtual {v0, p1}, Landroid/graphics/Paint;->setColor(I)V
+ 
+     :cond_0
+     return-void
+@@ -197,6 +200,8 @@
+     sget-object v3, Lginlemon/flower/HomeScreen;->L0:Lr5a;
+ 
+     invoke-direct {v1, v2, v3}, Lq33;-><init>(Landroid/content/Context;Lp7b;)V
++    iget-object v4, v1, Lq33;->i:Landroid/graphics/Paint;
++    invoke-virtual {v4, v0}, Landroid/graphics/Paint;->setColor(I)V
+ 
+     iput-object v1, p0, Lginlemon/flower/glass/SLDockSearchPill;->dockSurface:Lq33;
+ 

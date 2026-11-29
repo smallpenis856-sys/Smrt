@@ -33,3 +33,9 @@ Signed-APK structural checks verify the dock view constructor, theme callback, l
 Based on 660295: apply the three patches in `size-setting/`, copy the two `SLPillSizeSettings*.smali` files into `smali/ginlemon/flower/glass/`, then set versionCode to 660296. Mod Settings → Smart search has a Home search pill size selector: Small (80 x 32 dp, default), Medium (90 x 36 dp), Large (104 x 42 dp). The selected value is stored in a separate shared preference and the attached pill listens for changes; listener registration is removed on detach. The foreground is 16 dp/13 sp and does not scale with the choice. The same dock renderer and fixed bottom offset remain in place. Size is not included in the launcher's existing backup format.
 
 The rebuilt APK was decoded and structurally checked for the three sizes, selector, preference listener lifecycle, dock renderer and version; v2/v3 signatures and ZIP alignment passed. No device/emulator test was available; the settings screen, live updates, text fitting and small touch target need on-device verification.
+
+## Brown reference look (660297)
+
+Starting with 660296, apply both patches in `brown-reference/`, copy `home_search_pill_dim.xml` to `res/drawable/`, and set versionCode to 660297. The pill keeps the dock theme renderer and adjustable sizes, but overlays a translucent black rounded surface, uses warm-white text and a smaller icon, and suppresses only its own dock-renderer outline (including after theme updates). This is a dark tint over the dock effect, not an exact copy of the photo or the dock's unchanged colors; appearance varies with wallpaper and theme.
+
+Signed-APK checks confirm the overlay, adjusted content, dock renderer, outline suppression, size listener and version. Signature and ZIP alignment passed. No device/emulator was available for visual comparison, contrast or touch testing.
