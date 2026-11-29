@@ -1,0 +1,39 @@
+--- a/smali_classes4/SLGlassClockSettings.smali
++++ b/smali_classes4/SLGlassClockSettings.smali
+@@ -2256,14 +2256,25 @@
+ 
+     move-result-object v4
+ 
++    const/4 v5, 0x6
++    invoke-static {v4, v5}, Ljava/util/Arrays;->copyOf([Ljava/lang/Object;I)[Ljava/lang/Object;
++    move-result-object v4
++    check-cast v4, [Ljava/lang/String;
++    const/4 v5, 0x5
++    const-string v6, "Crystal Glass"
++    aput-object v6, v4, v5
++
+     const/4 v14, 0x3
+ 
+-    const/4 v5, 0x5
++    const/4 v5, 0x6
+ 
+     new-array v5, v5, [I
+ 
+     aput v24, v5, v24
+ 
++    const/4 v6, 0x1
++    aput v6, v5, v6
++
+     const/4 v13, 0x2
+ 
+     aput v13, v5, v13
+@@ -2274,6 +2285,9 @@
+ 
+     aput v6, v5, v6
+ 
++    const/4 v6, 0x5
++    aput v6, v5, v6
++
+     .line 276
+     invoke-static/range {p0 .. p0}, LSLGlassClockView;->getStyle(Landroid/content/Context;)I
+ 

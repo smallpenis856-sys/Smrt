@@ -1,0 +1,83 @@
+--- a/smali_classes4/SLGlassClockView.smali
++++ b/smali_classes4/SLGlassClockView.smali
+@@ -52,6 +52,8 @@
+ 
+ .field public static final STYLE_BLOSSOM:I = 0x4
+ 
++.field public static final STYLE_REFERENCE_GLASS:I = 0x5
++
+ .field public static final STYLE_LIQUID_GLASS:I = 0x0
+ 
+ .field public static final STYLE_PURE_FROST:I = 0x1
+@@ -2601,6 +2603,8 @@
+ 
+     sget v6, LSLGlassClockView;->sStyle:I
+ 
++    const/4 v7, 0x5
++    if-eq v6, v7, :cond_5
+     const/4 v7, 0x3
+ 
+     if-lt v6, v7, :cond_5
+@@ -2671,6 +2675,32 @@
+ 
+     const/4 v2, 0x3
+ 
++    # Reference-inspired neutral glass, separate from the existing five finishes.
++    const/4 v3, 0x5
++    if-ne v0, v3, :reference_other_finish
++    new-array v0, v14, [I
++    const v3, 0x706f7884
++    aput v3, v0, v24
++    const v3, 0x806b7480
++    aput v3, v0, v10
++    const/4 v3, 0x2
++    const v4, 0x666b747e
++    aput v4, v0, v3
++    const v3, 0x809aa6a8
++    aput v3, v0, v2
++    new-array v3, v2, [I
++    const v4, 0x48ffffff
++    aput v4, v3, v24
++    const v4, 0x24ffffff
++    aput v4, v3, v10
++    const/4 v4, 0x2
++    const v5, 0xffffff
++    aput v5, v3, v4
++    const v1, -0x11000001
++    const v4, -0x55000001
++    const v5, 0x60080c10
++    goto :goto_2
++    :reference_other_finish
+     if-ne v0, v2, :cond_7
+ 
+     new-array v0, v14, [I
+@@ -3429,7 +3459,7 @@
+ 
+     move-result v0
+ 
+-    const/4 v3, 0x4
++    const/4 v3, 0x5
+ 
+     invoke-static {v0, v1, v3}, LSLGlassClockView;->clampInt(III)I
+ 
+@@ -3974,7 +4004,7 @@
+ 
+     const/4 v0, 0x0
+ 
+-    const/4 v1, 0x4
++    const/4 v1, 0x5
+ 
+     .line 281
+     invoke-static {p1, v0, v1}, LSLGlassClockView;->clampInt(III)I
+@@ -4092,6 +4122,11 @@
+     return-object p0
+ 
+     :cond_3
++    const/4 v0, 0x5
++    if-ne p0, v0, :reference_name_default
++    const-string p0, "Crystal Glass"
++    return-object p0
++    :reference_name_default
+     const-string p0, "Liquid Glass"
+ 
+     return-object p0
