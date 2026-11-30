@@ -1,3 +1,6 @@
 .cache/
 *.apk.idsig
 __pycache__/
+
+# Local APK signing material; never commit private keys.
+.signing/
