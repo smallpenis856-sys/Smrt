@@ -302,7 +302,9 @@ def apply_patch(dec_dir: pathlib.Path) -> None:
 
     move-object/from16 v7, v18
 
-    filled-new-array {v1, v15, v10, v4, v7}, [Lz29;""",
+    filled-new-array {v1, v15, v10, v4, v7}, [Lz29;
+
+    move-result-object v1""",
         """    :goto_e
     sget-object v7, Lzb6;->H:Lzb6;
 
@@ -722,11 +724,11 @@ def apply_patch(dec_dir: pathlib.Path) -> None:
     return-void""",
     )
 
-    # 13. Bump versionCode 660312 -> 660313 in apktool.yml
+    # 13. Bump versionCode 660312 -> 660314 in apktool.yml
     replace_once(
         dec_dir / "apktool.yml",
         "  versionCode: 660312",
-        "  versionCode: 660313",
+        "  versionCode: 660314",
     )
 
 

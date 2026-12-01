@@ -331,13 +331,13 @@
 
     new-instance v3, Lkkb;
 
-    const/16 v5, 0x26
+    const/16 v5, 0x7d
 
-    const/16 v6, 0x32
+    const/16 v8, 0x20
 
-    move/from16 v7, v18
+    move/from16 v6, v18
 
-    move/from16 v8, v19
+    move/from16 v7, v19
 
     invoke-direct {v3, v5, v6, v7, v8}, Lkkb;-><init>(IIII)V
 
@@ -367,7 +367,7 @@
 
     invoke-direct {v6, v7, v1}, Lqkb;-><init>(Likb;Lgkb;)V
 
-    invoke-direct {v5, v15, v1, v6}, Ldkb;-><init>(Lpkb;Lgkb;Lqkb;)V
+    invoke-direct {v5, v3, v1, v6}, Ldkb;-><init>(Lpkb;Lgkb;Lqkb;)V
 
     new-instance v3, Ldkb;
 

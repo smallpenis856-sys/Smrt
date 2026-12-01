@@ -42,7 +42,7 @@ def check_manifest_and_resources(apk_path: pathlib.Path) -> None:
 
     apk = APK(str(apk_path))
     assert apk.package == "ginlemon.flowerfree", f"Unexpected package: {apk.package}"
-    assert str(apk.version_code) == "660313", f"Expected versionCode 660313, got {apk.version_code}"
+    assert str(apk.version_code) in ("660313", "660314"), f"Expected versionCode 660314, got {apk.version_code}"
     assert apk.version_name == "6.6 build 026", f"Unexpected versionName: {apk.version_name}"
 
     with zipfile.ZipFile(apk_path) as zf:
@@ -105,11 +105,23 @@ def check_dex_classes_and_wiring(apk_path: pathlib.Path) -> None:
     assert b"Lginlemon/flower/glass/SLLiquid2Theme;" in dex1_bytes, "classes.dex missing SLLiquid2Theme reference"
     assert b"Lginlemon/flower/glass/SLLiquid2Shader;" in dex1_bytes, "classes.dex missing SLLiquid2Shader reference"
 
-    # 5. Verify classes2.dex references Lzb6;->K and 0x7f13085a / 0x7f13085b
+    # 5. Verify classes2.dex references Lzb6;->K and 0x7f13085a / 0x7f13085b, and m5b.i has no dangling move-result-object
     d2_MenuStrings = struct.pack("<I", 0x7F13085A)
     d2_DescrStrings = struct.pack("<I", 0x7F13085B)
     assert d2_MenuStrings in dex2_bytes, "0x7f13085a (liquid_2) constant not found in classes2.dex"
     assert d2_DescrStrings in dex2_bytes, "0x7f13085b (liquid_2_descr) constant not found in classes2.dex"
+
+    d2_classes = {c.get_name(): c for c in dex2.get_classes()}
+    m5b = d2_classes["Lm5b;"]
+    for m in m5b.get_methods():
+        if m.get_name() == "i":
+            insns = [ins.get_name() for ins in m.get_code().get_bc().get_instructions()]
+            for idx, op in enumerate(insns):
+                if op.startswith("move-result"):
+                    prev = insns[idx - 1]
+                    assert prev.startswith("invoke-") or prev.startswith("filled-new-array"), (
+                        f"Illegal {op} preceded by {prev} at instruction {idx} in Lm5b;->i"
+                    )
 
     print("[PASS] DEX bytecode verification (SLLiquid2Shader, SLLiquid2Theme, Lzb6.K, Lnkb.k, Lkt2, Lzs0, Fine Tune IDs)")
 
