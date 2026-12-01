@@ -1,0 +1,11 @@
+--- a/smali/ginlemon/flower/widgets/clock/ClockWidget.smali
++++ b/smali/ginlemon/flower/widgets/clock/ClockWidget.smali
+@@ -649,6 +649,8 @@
+ .method public final u(FLp7b;Luec;)V
+     .locals 2
+ 
++    invoke-static {p0}, LSLGlassClockHook;->onTheme(Landroid/view/ViewGroup;)V
++
+     invoke-virtual {p2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+ 
+     const/4 v1, 0x5

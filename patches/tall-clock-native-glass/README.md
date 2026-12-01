@@ -1,0 +1,7 @@
+# Native theme glass for Tall Glass clock (660303)
+
+Based on `SmartLauncher-SkylineTall.apk` (660302). Apply the three patches in an Apktool 2.9.3 decoded tree, set versionCode to 660303, rebuild, align and sign.
+
+Only the Tall Glass finish uses a `Ltq6`/`zs0` instance initialized from `HomeScreen.L0.l()`, the same native wallpaper/theme source and drawable machinery used by the dock (`q33`) and the home search pill. The renderer draws a surface across the clock view, clipped to the digit path; the existing clock rim, opacity and depth masks are applied afterward. It refreshes from the clock widget theme update and detaches listeners when the clock view detaches or changes to Skyline. If the renderer is unavailable, the original gradient is retained. The separate settings preview intentionally uses the original gradient, since its preview wallpaper is not necessarily the actual home wallpaper: the preview may not match the home clock. Skyline, search pill and clock layout were not intentionally changed.
+
+The native renderer's surface is clipped to glyphs rather than independently refracted per glyph, so a pixel-identical match to the dock or external reference is not guaranteed. Signed-APK decode checks the shared renderer, glyph clip, Tall-only path, fallback, theme update, detach cleanup and depth hook; v2/v3 signature and alignment passed. No Android device/emulator was available to verify real rendering, live wallpaper/theme updates, preview appearance, mask behavior, performance or app startup. The APK uses the same local certificate as 660302.

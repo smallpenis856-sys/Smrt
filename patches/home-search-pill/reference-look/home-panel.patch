@@ -1,0 +1,11 @@
+--- a/res/layout/home_panel.xml
++++ b/res/layout/home_panel.xml
+@@ -5,7 +5,7 @@
+         <ginlemon.flower.panels.superWidgetPanel.WidgetPager android:id="@id/widgetPager" android:clipChildren="false" android:clipToPadding="false" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+         <ginlemon.flower.panels.superWidgetPanel.WidgetPager android:id="@id/dockPager" android:clipChildren="false" android:clipToPadding="false" android:layout_width="fill_parent" android:layout_height="fill_parent" />
+         <ginlemon.flower.homePanel.IndicatorView android:layout_gravity="center_horizontal" android:id="@id/page_indicator" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+-        <ginlemon.flower.glass.SLDrawerSearchLayout android:layout_gravity="bottom|center" android:clipChildren="false" android:clipToPadding="false" android:layout_width="88.0dip" android:layout_height="40.0dip" android:layout_marginBottom="128.0dip">
++        <ginlemon.flower.glass.SLDrawerSearchLayout android:layout_gravity="bottom|center" android:clipChildren="false" android:clipToPadding="false" android:background="@drawable/home_search_pill_surface" android:layout_width="90.0dip" android:layout_height="36.0dip" android:layout_marginBottom="140.0dip">
+             <ginlemon.flower.widgets.searchbar.SearchBarWidget android:tag="home_search_pill" android:layout_width="fill_parent" android:layout_height="fill_parent" android:importantForAccessibility="noHideDescendants" />
+             <LinearLayout android:gravity="center" android:orientation="horizontal" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="fill_parent" android:contentDescription="@string/search">
+                 <ImageView android:tag="contrast_search_icon" android:layout_width="18.0dip" android:layout_height="18.0dip" android:src="@drawable/ic_drawer_search_outline" android:tint="?android:textColorPrimary" android:importantForAccessibility="no" />

@@ -1,0 +1,11 @@
+--- a/smali_classes4/SLModSettings.smali
++++ b/smali_classes4/SLModSettings.smali
+@@ -1634,6 +1634,8 @@
+     .line 427
+     invoke-static {v14, v10, v11, v0, v15}, LSLModSettings;->addNativeSectionHeader(Landroid/widget/LinearLayout;Landroid/content/Context;LSLAgendaTheme;Ljava/lang/String;I)V
+ 
++    invoke-static {v14, v10, v15}, Lginlemon/flower/glass/SLPillSizeSettings;->add(Landroid/widget/LinearLayout;Landroid/content/Context;I)V
++
+     .line 433
+     invoke-virtual/range {p2 .. p2}, LSLAgendaStore;->isSearchWaDialerEnabled()Z
+ 

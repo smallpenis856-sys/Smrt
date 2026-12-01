@@ -1,0 +1,7 @@
+# Partial work: export mod backup files
+
+This is **not a finished backup/restore feature** and is not a release APK. Based on 660309, these patches register `sl_mod_settings.xml`, `sl_pill_settings.xml`, `sl_agenda_panel_v1.xml`, `sl_agenda_prefs_v1.xml` and `sl_clock_depth_custom.png` with the existing launcher backup export registry. Files are included only when they exist. They can contain private settings, to-do items and photos, so backups must be treated as sensitive.
+
+The existing `in2` preference entry explicitly returns false for restore; the depth file is likewise registered as export-only. Therefore these patches **do not restore the new data**, and cannot be advertised as a complete backup. Additional non-mod launcher stores, Android permissions, other apps' data and externally provided widget data are not covered by this change. The existing launcher backup/restore behavior is otherwise unchanged.
+
+The patched decoded tree builds and `check.py <decoded-apk>` checks structural registration and confirms the export-only behavior. No device, archive inspection on a real installation, malformed-backup testing or restore test was available. The previous APK signing key was not available in this environment, so no installable update was produced. Completing the task requires a validated, failure-safe restore that handles cached SharedPreferences and older backups without erasing missing data, plus end-to-end tests before recommending uninstall or restore.

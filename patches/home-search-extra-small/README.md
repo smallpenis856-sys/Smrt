@@ -1,0 +1,7 @@
+# Extra Small home search pill (660309)
+
+Based on `SmartLauncher-DrawerOwnGlass.apk` (660308). Apply the three patches in a decoded Apktool tree and set versionCode to 660309, then build, align and sign. Mod Settings → Smart search → Home search pill size now lists Extra Small (72 × 28 dp), Small (80 × 32), Medium (90 × 36) and Large (104 × 42). The new value is stored as 3; existing saved values 0–2 retain their original sizes and the unset default remains Small. Spinner positions are remapped without changing stored values. Icon, text, offset and native glass are unchanged.
+
+`check.py <decoded-apk>` verifies options, preference mapping and dimensions. Signed APK decode, v2/v3 signature and alignment pass; home XML, clock and drawer search match the build input. A 28 dp target is smaller than recommended accessibility touch targets, and long translations or large font scales may not fit; no Android device test was available.
+
+The 660308 signing key was unavailable in this environment. This APK uses a new certificate, SHA-256 `00d0aec5e3b7f26ad88678406ccaf2c2f222f9c141109cbe48386809b69608c3`, not the 660308 certificate `517f31d860bfe7cf910ac13ff185ea22536a778052e15cce2b327f6d79626f73`, so it cannot update the prior version in place. Uninstall can erase launcher data: verify a backup first. Local signing material is excluded from Git; if retained, use it for later builds to avoid another signing change.

@@ -1,0 +1,82 @@
+--- a/smali_classes4/SLGlassClockSettings.smali
++++ b/smali_classes4/SLGlassClockSettings.smali
+@@ -2246,70 +2246,18 @@
+     .line 254
+     invoke-static/range {v0 .. v14}, LSLGlassClockSettings;->addSliderRow(Landroid/widget/LinearLayout;Landroid/content/Context;LSLAgendaTheme;LSLGlassClockView;Ljava/lang/String;Ljava/lang/String;IIILjava/lang/String;IIIILSLGlassClockSettings$IntCallback;)V
+ 
+-    const-string v0, "Liquid Glass"
+-
+-    const-string v1, "Pure Frost"
+-
+-    const-string v2, "Sapphire"
+-
+-    const-string v3, "Skyline"
+-
+-    const-string v4, "Blossom"
+-
+-    .line 272
+-    filled-new-array {v0, v1, v2, v3, v4}, [Ljava/lang/String;
+-
++    const-string v0, "Skyline"
++    const-string v1, "Tall Glass"
++    filled-new-array {v0, v1}, [Ljava/lang/String;
+     move-result-object v4
+-
+-    const/4 v5, 0x7
+-
+-    invoke-static {v4, v5}, Ljava/util/Arrays;->copyOf([Ljava/lang/Object;I)[Ljava/lang/Object;
+-
+-    move-result-object v4
+-
+-    check-cast v4, [Ljava/lang/String;
+-
+-    const/4 v5, 0x5
+-
+-    const-string v6, "Crystal Glass"
+-
+-    aput-object v6, v4, v5
+-
+-    const/4 v5, 0x6
+-
+-    const-string v6, "Tall Glass"
+-
+-    aput-object v6, v4, v5
+-
++    const/4 v13, 0x2
++    new-array v5, v13, [I
+     const/4 v14, 0x3
+-
+-    const/4 v5, 0x7
+-
+-    new-array v5, v5, [I
+-
+-    aput v24, v5, v24
+-
++    const/4 v6, 0x0
++    aput v14, v5, v6
+     const/4 v6, 0x1
+-
+-    aput v6, v5, v6
+-
+-    const/4 v13, 0x2
+-
+-    aput v13, v5, v13
+-
+-    aput v14, v5, v14
+-
+-    const/4 v6, 0x4
+-
+-    aput v6, v5, v6
+-
+-    const/4 v6, 0x5
+-
+-    aput v6, v5, v6
+-
+-    const/4 v6, 0x6
+-
+-    aput v6, v5, v6
++    const/4 v7, 0x6
++    aput v7, v5, v6
+ 
+     .line 276
+     invoke-static/range {p0 .. p0}, LSLGlassClockView;->getStyle(Landroid/content/Context;)I

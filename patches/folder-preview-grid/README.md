@@ -1,0 +1,7 @@
+# Partial folder preview grid test (660311)
+
+Based on 660310 `SmartLauncher-BackupRestoreTest.apk`. Apply `preview.patch` to a decoded APK and increment versionCode to 660311. It requests up to nine preview icons and renders them in the existing dense 3-column placement even when there are four or fewer. This affects native launcher folder icon previews, including drawer folders, and overrides the selected preview layout. Folder contents and database code are not changed. Other native folder scaling and clipping settings remain in effect, so this does not guarantee the requested exact 26% size and 10% padding.
+
+**This is not the requested Liquid Glass design.** It does not add backdrop blur, glossy glass styling, a new expanded 4-column panel or new animations. Folder rendering currently generates a flattened bitmap rather than a live backdrop. RenderEffect alone cannot blur the wallpaper behind an unrelated view. The prior experimental backup/restore patch remains untested and incomplete; see `patches/mod-backup-restore/README.md`.
+
+APK assembled, decoded, structural checks, alignment and v2/v3 signature verification passed. No Android device or visual testing was available. This uses the 660310 test key (certificate SHA-256 `06dc7e081f3386b219577cc64f0c24e0fce0c9465cf13b85e716fd1774006894`), not the key for 660309 or earlier; those versions cannot be updated in place. Uninstalling an existing app may erase data. Keep the original installation and test on a separate device.

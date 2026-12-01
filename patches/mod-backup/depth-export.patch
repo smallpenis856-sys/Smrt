@@ -1,0 +1,14 @@
+--- a/smali_classes2/sn2.smali
++++ b/smali_classes2/sn2.smali
+@@ -30,6 +30,11 @@
+ 
+     sput-object v0, Lsn2;->b:Lhn2;
+ 
++    new-instance v0, Lhn2;
++    const-string v1, "sl_clock_depth_custom.png"
++    const/4 v2, 0x2
++    invoke-direct {v0, v1, v2}, Lhn2;-><init>(Ljava/lang/String;I)V
++
+     return-void
+ .end method
+ 

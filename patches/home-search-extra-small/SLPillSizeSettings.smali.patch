@@ -1,0 +1,45 @@
+--- a/smali/ginlemon/flower/glass/SLPillSizeSettings.smali
++++ b/smali/ginlemon/flower/glass/SLPillSizeSettings.smali
+@@ -72,13 +72,15 @@
+ 
+     invoke-virtual {v3, v4}, Landroid/view/View;->setContentDescription(Ljava/lang/CharSequence;)V
+ 
++    const-string v2, "Extra Small"
++
+     const-string v4, "Small"
+ 
+     const-string v6, "Medium"
+ 
+     const-string v7, "Large"
+ 
+-    filled-new-array {v4, v6, v7}, [Ljava/lang/String;
++    filled-new-array {v2, v4, v6, v7}, [Ljava/lang/String;
+ 
+     move-result-object v4
+ 
+@@ -106,14 +108,18 @@
+ 
+     move-result v6
+ 
+-    if-ltz v6, :cond_0
+-
+-    if-le v6, v5, :cond_1
+-
+-    :cond_0
++    const/4 v5, 0x3
++    if-ltz v6, :invalid_size
++    if-le v6, v5, :valid_size
++    :invalid_size
+     const/4 v6, 0x0
+-
+-    :cond_1
++    :valid_size
++    if-ne v6, v5, :existing_size
++    const/4 v6, 0x0
++    goto :selection_ready
++    :existing_size
++    add-int/lit8 v6, v6, 0x1
++    :selection_ready
+     invoke-virtual {v3, v6}, Landroid/widget/AdapterView;->setSelection(I)V
+ 
+     new-instance v5, Lginlemon/flower/glass/SLPillSizeSettings$Listener;

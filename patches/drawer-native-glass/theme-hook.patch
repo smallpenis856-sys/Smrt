@@ -1,0 +1,11 @@
+--- a/smali/f75.smali
++++ b/smali/f75.smali
+@@ -1111,6 +1111,8 @@
+ .method public final b(Lp7b;)V
+     .locals 2
+ 
++    invoke-static {}, Lginlemon/flower/glass/SLDrawerSearchLayout;->themeChanged()V
++
+     const-string v0, "home_dock_pill"
+ 
+     invoke-virtual {p0, v0}, Landroid/view/View;->findViewWithTag(Ljava/lang/Object;)Landroid/view/View;

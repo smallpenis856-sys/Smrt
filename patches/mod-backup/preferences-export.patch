@@ -1,0 +1,32 @@
+--- a/smali_classes2/rn2.smali
++++ b/smali_classes2/rn2.smali
+@@ -22,5 +22,29 @@
+ 
+     invoke-direct {v0, v1}, Lin2;-><init>(Ljava/lang/String;)V
+ 
++    new-instance v0, Lin2;
++
++    const-string v1, "sl_mod_settings.xml"
++
++    invoke-direct {v0, v1}, Lin2;-><init>(Ljava/lang/String;)V
++
++    new-instance v0, Lin2;
++
++    const-string v1, "sl_pill_settings.xml"
++
++    invoke-direct {v0, v1}, Lin2;-><init>(Ljava/lang/String;)V
++
++    new-instance v0, Lin2;
++
++    const-string v1, "sl_agenda_panel_v1.xml"
++
++    invoke-direct {v0, v1}, Lin2;-><init>(Ljava/lang/String;)V
++
++    new-instance v0, Lin2;
++
++    const-string v1, "sl_agenda_prefs_v1.xml"
++
++    invoke-direct {v0, v1}, Lin2;-><init>(Ljava/lang/String;)V
++
+     return-void
+ .end method
