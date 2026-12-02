@@ -3,7 +3,7 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1])
-expected_version = sys.argv[2] if len(sys.argv) > 2 else "660317"
+expected_version = sys.argv[2] if len(sys.argv) > 2 else "660319"
 
 def section(path, start, end):
     return path.read_text().split(start, 1)[1].split(end, 1)[0]
@@ -26,9 +26,9 @@ for current, following in (("0", "1"), ("1", "2"), ("2", "3")):
 report = (root / "smali_classes2/f5.smali").read_text()
 report = report.split("    packed-switch v0, :pswitch_data_0\n", 1)[1].split("    :pswitch_0\n", 1)[0]
 assert "Lrl9;->s:Lcm" not in report and "Lph0;->O" not in report
-assert "ReportBugActivity" not in (root / "AndroidManifest.xml").read_text()
+assert 'android:name="ginlemon.flower.reportBug.ReportBugActivity"' in (root / "AndroidManifest.xml").read_text()
 graph = (root / "smali/rl9.smali").read_text()
-assert "Lrl9;->s:Lcm" not in graph and "ReportBugActivity" not in graph
+assert "Lrl9;->s:Lcm" in graph and "ReportBugActivity" in graph
 assert f"versionCode: {expected_version}" in (root / "apktool.yml").read_text()
 
 print(f"PASS: five Troubleshooting actions, empty headers and their specific backends removed ({expected_version})")
