@@ -31,6 +31,7 @@
     invoke-super {p0}, Landroid/view/ViewGroup;->onAttachedToWindow()V
     sget-object v0, Lginlemon/flower/HomeScreen;->L0:Lr5a;
     if-eqz v0, :done
+    :try_start_attach
     invoke-virtual {v0}, Lp7b;->l()Lws0;
     move-result-object v0
     new-instance v1, Lzs0;
@@ -41,6 +42,8 @@
     invoke-direct {v0, v2, v1}, Ltq6;-><init>(Landroid/content/Context;Lzs0;)V
     iput-object v0, p0, Lginlemon/flower/glass/SLFolderGlassPanel;->surface:Ltq6;
     invoke-virtual {v0, p0}, Ltq6;->a(Landroid/view/View;)V
+    :try_end_attach
+    .catchall {:try_start_attach .. :try_end_attach} :done
     :done
     return-void
 .end method
@@ -62,6 +65,9 @@
     invoke-super {p0, p1}, Landroidx/constraintlayout/widget/ConstraintLayout;->onDraw(Landroid/graphics/Canvas;)V
     iget-object v0, p0, Lginlemon/flower/glass/SLFolderGlassPanel;->surface:Ltq6;
     if-eqz v0, :done
+    invoke-virtual {p1}, Landroid/graphics/Canvas;->isHardwareAccelerated()Z
+    move-result v1
+    if-eqz v1, :done
     move-object v1, p1
     const/4 v2, 0x0
     const/4 v3, 0x0
