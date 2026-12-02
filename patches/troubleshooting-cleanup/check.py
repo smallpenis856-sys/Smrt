@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 
 root = Path(sys.argv[1])
+expected_version = sys.argv[2] if len(sys.argv) > 2 else "660317"
 
 def section(path, start, end):
     return path.read_text().split(start, 1)[1].split(end, 1)[0]
@@ -28,6 +29,6 @@ assert "Lrl9;->s:Lcm" not in report and "Lph0;->O" not in report
 assert "ReportBugActivity" not in (root / "AndroidManifest.xml").read_text()
 graph = (root / "smali/rl9.smali").read_text()
 assert "Lrl9;->s:Lcm" not in graph and "ReportBugActivity" not in graph
-assert "versionCode: 660317" in (root / "apktool.yml").read_text()
+assert f"versionCode: {expected_version}" in (root / "apktool.yml").read_text()
 
-print("PASS: five Troubleshooting actions, empty headers and their specific backends removed (660317)")
+print(f"PASS: five Troubleshooting actions, empty headers and their specific backends removed ({expected_version})")
