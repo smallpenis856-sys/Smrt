@@ -30,3 +30,16 @@ Take the first option that fully works:
 Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs, anything the user asked for.
 
 Source: DietrichGebert/ponytail (MIT), v5.3.3, commit ebd8654. Installed verbatim above; update from upstream instead of editing by hand.
+
+---
+
+# Apple Liquid Glass (`apple-liquid-glass`)
+
+For any UI, glass control, folder, bar, popover, widget, or visual polish task in this repo, apply the installed `apple-liquid-glass` skill at `.claude/skills/apple-liquid-glass/SKILL.md` and its `references/` (`materials.md`, `platforms.md`, `components.md`, `color.md`, `typography.md`, `motion-accessibility.md`):
+
+- **Two-layer rule:** Liquid Glass belongs to chrome/functional controls floating over wallpaper/content — keep content cards opaque.
+- **Real refraction + uneven rim light:** Bend the backdrop inside the rim band (Android 13+ AGSL `RuntimeShader` / `Lnkb` + `Ltq6`, with clean software/API-<33 blur+gradient fallback) and trace edges with an asymmetric specular rim (brightest upper-left `~0.85–0.90`, soft mid `~0.14–0.16`, secondary pick-up lower-right `~0.50–0.55`) — never flat 2020 glassmorphism with a uniform 1px white border.
+- **Regular vs Clear:** Use Regular glass (strong blur + luminosity veil) where text/labels need legibility, and Clear glass (high translucency + 35% dimming veil over bright media) over rich media/wallpaper where appropriate.
+- **Rationed colour, sentence case, >= Regular font weights, 0.5dp hairlines, press states, and fallbacks** (software-canvas / reduced-transparency / pre-API-33 safe rendering).
+
+Source: xenitV1/liquid-glass-skill (MIT), commit 8cf508b, installed in `.claude/skills/apple-liquid-glass/`.
