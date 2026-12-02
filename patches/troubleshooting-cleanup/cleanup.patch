@@ -1,0 +1,412 @@
+--- a/AndroidManifest.xml
++++ b/AndroidManifest.xml
+@@ -99,7 +99,6 @@
+         <activity android:exported="true" android:name="ginlemon.flower.premium.advantages.PremiumFeaturesActivity"/>
+         <activity android:exported="true" android:name="ginlemon.flower.premium.paywall.experimental.PaywallExperimentalActivity"/>
+         <activity android:exported="false" android:name="ginlemon.flower.premium.LeavingPremiumActivity" android:theme="@style/Theme.Acrylic.Light.Translucent"/>
+-        <activity android:name="ginlemon.flower.reportBug.ReportBugActivity"/>
+         <activity android:name="ginlemon.flower.shareYourHomescreen.ShareYourHomeScreenActivity"/>
+         <activity android:exported="false" android:name="ginlemon.flower.shortcutPicker.ShortcutPickerActivity"/>
+         <activity android:exported="true" android:label="@string/shortcuts" android:name="ginlemon.flower.shortcutPicker.create.SLCreateShortcutActivity">
+--- a/smali/rl9.smali
++++ b/smali/rl9.smali
+@@ -42,8 +42,6 @@
+ 
+ .field public final r:Lc4;
+ 
+-.field public final s:Lcm;
+-
+ .field public final t:Lc4;
+ 
+ .field public final u:Lcm;
+@@ -159,14 +157,6 @@
+ 
+     iput-object v0, p0, Lrl9;->r:Lc4;
+ 
+-    new-instance v0, Lcm;
+-
+-    const-class v1, Lginlemon/flower/reportBug/ReportBugActivity;
+-
+-    invoke-direct {v0, v1}, Lcm;-><init>(Ljava/lang/Class;)V
+-
+-    iput-object v0, p0, Lrl9;->s:Lcm;
+-
+     sget-object v0, Lc4;->i:Lc4;
+ 
+     iput-object v0, p0, Lrl9;->t:Lc4;
+--- a/smali_classes2/f5.smali
++++ b/smali_classes2/f5.smali
+@@ -67,28 +67,6 @@
+ 
+     packed-switch v0, :pswitch_data_0
+ 
+-    check-cast p1, Landroid/content/Context;
+-
+-    const/4 v4, 0x4
+-
+-    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    check-cast p0, Lrl9;
+-
+-    iget-object p0, p0, Lrl9;->s:Lcm;
+-
+-    const/4 v4, 0x1
+-
+-    invoke-virtual {p0, v3, v2}, Lcm;->a(Landroid/content/Context;Ljava/lang/Object;)Landroid/content/Intent;
+-
+-    move-result-object p0
+-
+-    const/4 v4, 0x1
+-
+-    const/4 p1, -0x1
+-
+-    invoke-static {v3, v1, p0, p1}, Lph0;->O(Landroid/content/Context;Landroid/view/View;Landroid/content/Intent;I)Z
+-
+     return-object v2
+ 
+     :pswitch_0
+--- a/smali_classes2/j6a.smali
++++ b/smali_classes2/j6a.smali
+@@ -534,20 +534,9 @@
+     return-object p0
+ 
+     :pswitch_e
+-    const/4 v10, 0x3
+-
+-    check-cast p1, Landroid/content/Context;
+-
+-    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    const/4 v10, 0x3
+-
+-    invoke-static {v4}, Ljava/lang/System;->exit(I)V
+ 
+     sget-object p0, Lilb;->a:Lilb;
+ 
+-    const/4 v10, 0x0
+-
+     return-object p0
+ 
+     :pswitch_f
+--- a/smali_classes2/ms1.smali
++++ b/smali_classes2/ms1.smali
+@@ -843,30 +843,9 @@
+     return-object v2
+ 
+     :pswitch_2
+-    move/from16 v21, v6
+ 
+     move/from16 v20, v11
+ 
+-    const/16 v18, 0x8
+-
+-    const/16 v22, 0x9
+-
+-    invoke-virtual {v12}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-virtual {v12}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    check-cast v0, Lginlemon/flower/App;
+-
+-    invoke-virtual {v0}, Lginlemon/flower/App;->c()Ln05;
+-
+-    move-result-object v0
+-
+-    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+     new-instance v24, Lor1;
+ 
+     new-instance v0, Lxy3;
+@@ -907,186 +886,6 @@
+ 
+     move-result-object v0
+ 
+-    new-instance v1, Ljava/util/ArrayList;
+-
+-    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+-
+-    new-instance v2, Lw23;
+-
+-    const-string v3, "help"
+-
+-    invoke-direct {v2, v3}, Lw23;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+-
+-    new-instance v23, Lor1;
+-
+-    new-instance v2, Lxy3;
+-
+-    move/from16 v3, v22
+-
+-    move/from16 v3, v22
+-
+-    invoke-direct {v2, v12, v3}, Lxy3;-><init>(Landroid/content/Context;I)V
+-
+-    const v3, 0x7f1302c5
+-
+-    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v27
+-
+-    const v3, 0x7f080220
+-
+-    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v28
+-
+-    const/16 v29, 0x20
+-
+-    const-string v24, "qaf"
+-
+-    const-string v24, "faq"
+-
+-    const v25, 0x7f1302c6
+-
+-    move-object/from16 v26, v2
+-
+-    invoke-direct/range {v23 .. v29}, Lor1;-><init>(Ljava/lang/String;ILes4;Ljava/lang/Integer;Ljava/lang/Integer;I)V
+-
+-    move-object/from16 v2, v23
+-
+-    move-object/from16 v2, v23
+-
+-    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+-
+-    new-instance v22, Lor1;
+-
+-    new-instance v2, Lf5;
+-
+-    invoke-direct {v2, v10, v9, v12}, Lf5;-><init>(ILam;Landroid/content/Context;)V
+-
+-    const v3, 0x7f130670
+-
+-    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v26
+-
+-    const v3, 0x7f0801d3
+-
+-    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v27
+-
+-    const/16 v28, 0x20
+-
+-    const-string v23, "report_bug"
+-
+-    const v24, 0x7f130671
+-
+-    move-object/from16 v25, v2
+-
+-    move-object/from16 v25, v2
+-
+-    invoke-direct/range {v22 .. v28}, Lor1;-><init>(Ljava/lang/String;ILes4;Ljava/lang/Integer;Ljava/lang/Integer;I)V
+-
+-    move-object/from16 v2, v22
+-
+-    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+-
+-    new-instance v22, Lor1;
+-
+-    new-instance v2, Lxy3;
+-
+-    move/from16 v3, v21
+-
+-    invoke-direct {v2, v12, v3}, Lxy3;-><init>(Landroid/content/Context;I)V
+-
+-    const v3, 0x7f1302dd
+-
+-    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v26
+-
+-    const v3, 0x7f080258
+-
+-    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v27
+-
+-    const-string v23, "community"
+-
+-    const v24, 0x7f1300c8
+-
+-    move-object/from16 v25, v2
+-
+-    move-object/from16 v25, v2
+-
+-    invoke-direct/range {v22 .. v28}, Lor1;-><init>(Ljava/lang/String;ILes4;Ljava/lang/Integer;Ljava/lang/Integer;I)V
+-
+-    move-object/from16 v2, v22
+-
+-    move-object/from16 v2, v22
+-
+-    invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+-
+-    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->addAll(Ljava/util/Collection;)Z
+-
+-    new-instance v1, Lw23;
+-
+-    const-string v2, "xieft"
+-
+-    const-string v2, "fixes"
+-
+-    invoke-direct {v1, v2}, Lw23;-><init>(Ljava/lang/String;)V
+-
+-    new-instance v21, Lor1;
+-
+-    new-instance v2, Lxy3;
+-
+-    move/from16 v3, v18
+-
+-    move/from16 v3, v18
+-
+-    invoke-direct {v2, v12, v3}, Lxy3;-><init>(Landroid/content/Context;I)V
+-
+-    const v3, 0x7f130687
+-
+-    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v25
+-
+-    const v3, 0x7f0802af
+-
+-    invoke-static {v3}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v26
+-
+-    const/16 v27, 0x20
+-
+-    const-string v22, "trsSeLoes"
+-
+-    const-string v22, "restoreSL"
+-
+-    const v23, 0x7f130688
+-
+-    move-object/from16 v24, v2
+-
+-    move-object/from16 v24, v2
+-
+-    invoke-direct/range {v21 .. v27}, Lor1;-><init>(Ljava/lang/String;ILes4;Ljava/lang/Integer;Ljava/lang/Integer;I)V
+-
+-    new-array v2, v10, [Lkea;
+-
+-    aput-object v1, v2, v20
+-
+-    aput-object v21, v2, v8
+-
+-    invoke-static {v2}, Lhgb;->T([Ljava/lang/Object;)Ljava/util/List;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->addAll(Ljava/util/Collection;)Z
+-
+     return-object v0
+ 
+     :pswitch_3
+--- a/smali_classes2/xy3.smali
++++ b/smali_classes2/xy3.smali
+@@ -114,99 +114,14 @@
+     return-object v10
+ 
+     :pswitch_0
+-    move-object/from16 v1, p1
+-
+-    move-object/from16 v1, p1
+-
+-    check-cast v1, Landroid/content/Context;
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    new-instance v1, Landroid/content/Intent;
+-
+-    invoke-direct {v1, v7}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+-
+-    const-string v2, "https://www.reddit.com/r/smartlauncher"
+-
+-    invoke-static {v2}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+-
+-    move-result-object v2
+-
+-    invoke-virtual {v1, v2}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {v0, v9, v1, v4}, Lph0;->O(Landroid/content/Context;Landroid/view/View;Landroid/content/Intent;I)Z
+ 
+     return-object v10
+ 
+     :pswitch_1
+-    move-object/from16 v1, p1
+-
+-    move-object/from16 v1, p1
+-
+-    check-cast v1, Landroid/content/Context;
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    new-instance v1, Landroid/content/Intent;
+-
+-    invoke-direct {v1, v7}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+-
+-    const-string v2, "eamsonas./fht/p/rlrtwwatuet.hq:n/w"
+-
+-    const-string v2, "https://www.smartlauncher.net/faq/"
+-
+-    invoke-static {v2}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+-
+-    move-result-object v2
+-
+-    invoke-virtual {v1, v2}, Landroid/content/Intent;->setData(Landroid/net/Uri;)Landroid/content/Intent;
+-
+-    move-result-object v1
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-static {v0, v9, v1, v4}, Lph0;->O(Landroid/content/Context;Landroid/view/View;Landroid/content/Intent;I)Z
+ 
+     return-object v10
+ 
+     :pswitch_2
+-    move-object/from16 v1, p1
+-
+-    move-object/from16 v1, p1
+-
+-    check-cast v1, Landroid/content/Context;
+-
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    check-cast v0, Landroid/app/Activity;
+-
+-    sget v1, Lginlemon/flower/recovery/RecoveryActivity;->D:I
+-
+-    new-instance v1, Lng;
+-
+-    invoke-direct {v1, v0}, Lng;-><init>(Landroid/content/Context;)V
+-
+-    const v2, 0x7f1301f5
+-
+-    invoke-virtual {v1, v2}, Lng;->p(I)V
+-
+-    new-instance v2, Lcs2;
+-
+-    invoke-direct {v2, v0, v6}, Lcs2;-><init>(Landroid/content/Context;I)V
+-
+-    invoke-virtual {v1, v5, v2}, Lng;->w(ILandroid/view/View$OnClickListener;)V
+-
+-    const/high16 v0, 0x1040000
+-
+-    invoke-virtual {v1, v0}, Lng;->s(I)V
+-
+-    invoke-virtual {v1}, Lng;->B()V
+ 
+     return-object v10
+ 

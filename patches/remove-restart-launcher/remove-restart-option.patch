@@ -1,0 +1,55 @@
+--- a/smali_classes2/ms1.smali
++++ b/smali_classes2/ms1.smali
+@@ -867,38 +867,6 @@
+ 
+     invoke-virtual {v0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+ 
+-    new-instance v23, Lor1;
+-
+-    new-instance v0, Lj6a;
+-
+-    const/16 v1, 0xe
+-
+-    invoke-direct {v0, v1}, Lj6a;-><init>(I)V
+-
+-    const v1, 0x7f130683
+-
+-    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v27
+-
+-    const v1, 0x7f0802ab
+-
+-    invoke-static {v1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+-
+-    move-result-object v28
+-
+-    const/16 v29, 0x20
+-
+-    const-string v24, "SatstLrte"
+-
+-    const-string v24, "restartSL"
+-
+-    const v25, 0x7f130684
+-
+-    move-object/from16 v26, v0
+-
+-    invoke-direct/range {v23 .. v29}, Lor1;-><init>(Ljava/lang/String;ILes4;Ljava/lang/Integer;Ljava/lang/Integer;I)V
+-
+     new-instance v24, Lor1;
+ 
+     new-instance v0, Lxy3;
+@@ -931,11 +899,9 @@
+ 
+     invoke-direct/range {v24 .. v30}, Lor1;-><init>(Ljava/lang/String;ILes4;Ljava/lang/Integer;Ljava/lang/Integer;I)V
+ 
+-    new-array v0, v10, [Lkea;
+-
+-    aput-object v23, v0, v20
++    new-array v0, v8, [Lkea;
+ 
+-    aput-object v24, v0, v8
++    aput-object v24, v0, v20
+ 
+     invoke-static {v0}, Lhgb;->m([Ljava/lang/Object;)Ljava/util/ArrayList;
+ 
