@@ -5,7 +5,7 @@
    renameManifestPackage: null
  versionInfo:
 -  versionCode: 660318
-+  versionCode: 660319
++  versionCode: 660320
    versionName: 6.6 build 026
  resourcesAreCompressed: false
  sharedLibrary: false
@@ -7025,7 +7025,7 @@
 +.end method
 --- /dev/null
 +++ b/smali/ginlemon/flower/glass/SLEditPagesStore.smali
-@@ -0,0 +1,1740 @@
+@@ -0,0 +1,1738 @@
 +.class public final Lginlemon/flower/glass/SLEditPagesStore;
 +.super Ljava/lang/Object;
 +
@@ -7406,7 +7406,7 @@
 +.end method
 +
 +.method public static captureThumb(Lginlemon/flower/panels/superWidgetPanel/WidgetPager;IIILandroid/content/Context;Lxy4;)Landroid/graphics/Bitmap;
-+    .locals 6
++    .locals 8
 +
 +    const/4 v0, 0x0
 +
@@ -7471,19 +7471,19 @@
 +
 +    invoke-direct {v2, v1}, Landroid/graphics/Canvas;-><init>(Landroid/graphics/Bitmap;)V
 +
-+    int-to-float p2, p2
++    int-to-float v6, p2
 +
 +    int-to-float v4, v4
 +
-+    div-float/2addr p2, v4
++    div-float/2addr v6, v4
 +
-+    int-to-float p3, p3
++    int-to-float v7, p3
 +
 +    int-to-float v4, v5
 +
-+    div-float/2addr p3, v4
++    div-float/2addr v7, v4
 +
-+    invoke-virtual {v2, p2, p3}, Landroid/graphics/Canvas;->scale(FF)V
++    invoke-virtual {v2, v6, v7}, Landroid/graphics/Canvas;->scale(FF)V
 +
 +    invoke-virtual {v3, v2}, Landroid/view/View;->draw(Landroid/graphics/Canvas;)V
 +
@@ -7506,27 +7506,27 @@
 +    :try_start_1
 +    invoke-static {p4, p1}, Lginlemon/flower/glass/SLEditPagesStore;->thumbFile(Landroid/content/Context;I)Ljava/io/File;
 +
-+    move-result-object p0
++    move-result-object v1
 +
-+    invoke-virtual {p0}, Ljava/io/File;->isFile()Z
++    invoke-virtual {v1}, Ljava/io/File;->isFile()Z
 +
-+    move-result p1
++    move-result v2
 +
-+    if-eqz p1, :cond_3
++    if-eqz v2, :cond_3
 +
-+    invoke-virtual {p0}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
++    invoke-virtual {v1}, Ljava/io/File;->getAbsolutePath()Ljava/lang/String;
 +
-+    move-result-object p0
++    move-result-object v1
 +
-+    invoke-static {p0}, Landroid/graphics/BitmapFactory;->decodeFile(Ljava/lang/String;)Landroid/graphics/Bitmap;
++    invoke-static {v1}, Landroid/graphics/BitmapFactory;->decodeFile(Ljava/lang/String;)Landroid/graphics/Bitmap;
 +
-+    move-result-object p0
++    move-result-object v1
 +    :try_end_1
 +    .catch Ljava/lang/Throwable; {:try_start_1 .. :try_end_1} :catch_1
 +
-+    if-eqz p0, :cond_3
++    if-eqz v1, :cond_3
 +
-+    return-object p0
++    return-object v1
 +
 +    :catch_1
 +    :cond_3
@@ -7790,8 +7790,6 @@
 +    move-result v1
 +
 +    if-eqz v1, :cond_1
-+
-+    invoke-static {p0, p1}, Lginlemon/flower/glass/SLEditPagesStore;->syncIndicator(Lf75;Ljava/util/List;)V
 +
 +    return-object p1
 +

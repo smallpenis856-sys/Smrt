@@ -1,6 +1,6 @@
-# iOS-Style Home Screen "Edit Pages" View (`660319`)
+# iOS-Style Home Screen "Edit Pages" View (`660320`)
 
-Cumulative patch built on `660318` (`SmartLauncher-SearchPolish.apk`). Adds a Liquid Glass iOS-style Home Screen page-management overlay where users can inspect live page previews, hide/show pages, add blank pages, remove hidden pages with confirmation, and drag-and-drop reorder pages.
+Cumulative patch built on `660318` (`SmartLauncher-SearchPolish.apk`; `660320` fixes an ART `VerifyError` in `SLEditPagesStore.captureThumb` from `660319`). Adds a Liquid Glass iOS-style Home Screen page-management overlay where users can inspect live page previews, hide/show pages, add blank pages, remove hidden pages with confirmation, and drag-and-drop reorder pages.
 
 ## Entry Points
 

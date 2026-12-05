@@ -45,7 +45,7 @@ def main() -> int:
     m = re.search(r"versionCode:\s*['\"]?(\d+)['\"]?", yml)
     assert m, "versionCode missing in apktool.yml"
     vc = int(m.group(1))
-    assert vc >= 660319, f"Expected versionCode >= 660319, got {vc}"
+    assert vc >= 660320, f"Expected versionCode >= 660320, got {vc}"
 
     # 2. All 22 SLEditPages* classes present in classes.dex (smali/)
     glass = root / "smali/ginlemon/flower/glass"
@@ -84,6 +84,14 @@ def main() -> int:
         "findF75(",
     ):
         assert sym in store, f"Missing {sym} in SLEditPagesStore"
+
+    # Regression check (660320): captureThumb must not mutate p2/p3 int->float inside try_start_0
+    ct_start = store.index(".method public static captureThumb(")
+    ct_end = store.index(".end method", ct_start)
+    ct_try0 = store[ct_start:store.index(":try_end_0", ct_start)]
+    assert "int-to-float p2, p2" not in ct_try0, "captureThumb clobbers p2 (Int->Float) across try/catch!"
+    assert "int-to-float p3, p3" not in ct_try0, "captureThumb clobbers p3 (Int->Float) across try/catch!"
+    assert "int-to-float v6, p2" in ct_try0 and "int-to-float v7, p3" in ct_try0
 
     overlay = (glass / "SLEditPagesOverlay.smali").read_text(encoding="utf-8")
     for sym in (
