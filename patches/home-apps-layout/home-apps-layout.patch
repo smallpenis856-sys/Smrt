@@ -5,7 +5,7 @@
    renameManifestPackage: null
  versionInfo:
 -  versionCode: 660320
-+  versionCode: 660321
++  versionCode: 660322
    versionName: 6.6 build 026
  resourcesAreCompressed: false
  sharedLibrary: false
@@ -67,6 +67,72 @@
      invoke-static {p0, p1}, LSLModSettings;->handlePrefMenuAction(Landroid/app/Activity;Ljava/lang/String;)Z
  
      move-result v0
+--- a/smali/ginlemon/flower/glass/SLEditPagesStore.smali
++++ b/smali/ginlemon/flower/glass/SLEditPagesStore.smali
+@@ -749,6 +749,15 @@
+     goto :goto_1
+ 
+     :cond_0
++    iget v0, p0, Lf75;->E:I
++
++    const/16 v1, 0xa
++
++    if-eq v0, v1, :cond_home_filt
++
++    return-object p1
++
++    :cond_home_filt
+     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+ 
+     move-result-object v0
+@@ -1251,6 +1260,15 @@
+     return-void
+ 
+     :cond_0
++    iget v0, p0, Lf75;->E:I
++
++    const/16 v1, 0xa
++
++    if-eq v0, v1, :cond_home_rst
++
++    return-void
++
++    :cond_home_rst
+     :try_start_0
+     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+ 
+@@ -1600,6 +1618,15 @@
+     goto :goto_1
+ 
+     :cond_0
++    iget v0, p0, Lf75;->E:I
++
++    const/16 v1, 0xa
++
++    if-eq v0, v1, :cond_home_cnt
++
++    return p1
++
++    :cond_home_cnt
+     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+ 
+     move-result-object p0
+@@ -1668,6 +1695,15 @@
+     goto :goto_1
+ 
+     :cond_0
++    iget v1, p0, Lf75;->E:I
++
++    const/16 v2, 0xa
++
++    if-eq v1, v2, :cond_home_vis
++
++    return p1
++
++    :cond_home_vis
+     invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
+ 
+     move-result-object v1
 --- /dev/null
 +++ b/smali/ginlemon/flower/glass/SLHomeLayoutApp.smali
 @@ -0,0 +1,70 @@
@@ -142,7 +208,7 @@
 +.end method
 --- /dev/null
 +++ b/smali/ginlemon/flower/glass/SLHomeLayoutManager.smali
-@@ -0,0 +1,1147 @@
+@@ -0,0 +1,1623 @@
 +.class public final Lginlemon/flower/glass/SLHomeLayoutManager;
 +.super Ljava/lang/Object;
 +
@@ -154,6 +220,8 @@
 +
 +.field public static final ACTION_RECONCILE:I = 0x2
 +
++.field public static final HOME_PANEL_ID:I = 0xa
++
 +.field public static final KEY_APPLIED:Ljava/lang/String; = "applied_mode"
 +
 +.field public static final KEY_CLAMPED:Ljava/lang/String; = "saved_clamped"
@@ -161,6 +229,8 @@
 +.field public static final KEY_CONFIG_ID:Ljava/lang/String; = "config_id"
 +
 +.field public static final KEY_IDS:Ljava/lang/String; = "inserted_ids"
++
++.field public static final KEY_LAYOUT_VER:Ljava/lang/String; = "layout_ver"
 +
 +.field public static final KEY_MODE:Ljava/lang/String; = "mode"
 +
@@ -184,6 +254,8 @@
 +
 +.field public static final KEY_SAVED_GRID:Ljava/lang/String; = "saved_grid"
 +
++.field public static final LAYOUT_VER:I = 0x2
++
 +.field public static final MODE_ALL_APPS:I = 0x0
 +
 +.field public static final MODE_HOME_APPS:I = 0x1
@@ -194,9 +266,15 @@
 +
 +.field private static sHomeRef:Ljava/lang/ref/WeakReference;
 +
++.field private static sHomeScreenRef:Ljava/lang/ref/WeakReference;
++
 +.field private static sLastCheckMs:J
 +
++.field private static volatile sNeedsRefresh:Z
++
 +.field private static volatile sPending:Z
++
++.field private static volatile sPendingTargetScreen:I
 +
 +
 +# direct methods
@@ -364,6 +442,122 @@
 +    return-object v0
 +.end method
 +
++.method private static findHomePanel(Landroid/view/View;)Lf75;
++    .locals 5
++
++    const/4 v0, 0x0
++
++    if-nez p0, :cond_0
++
++    return-object v0
++
++    :cond_0
++    instance-of v1, p0, Lf75;
++
++    if-eqz v1, :cond_1
++
++    move-object v1, p0
++
++    check-cast v1, Lf75;
++
++    iget v2, v1, Lf75;->E:I
++
++    const/16 v3, 0xa
++
++    if-ne v2, v3, :cond_1
++
++    iget-object v2, v1, Lf75;->W:Lk85;
++
++    if-eqz v2, :cond_1
++
++    return-object v1
++
++    :cond_1
++    instance-of v1, p0, Landroid/view/ViewGroup;
++
++    if-eqz v1, :cond_3
++
++    check-cast p0, Landroid/view/ViewGroup;
++
++    invoke-virtual {p0}, Landroid/view/ViewGroup;->getChildCount()I
++
++    move-result v1
++
++    const/4 v2, 0x0
++
++    :goto_0
++    if-ge v2, v1, :cond_3
++
++    invoke-virtual {p0, v2}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
++
++    move-result-object v3
++
++    invoke-static {v3}, Lginlemon/flower/glass/SLHomeLayoutManager;->findHomePanel(Landroid/view/View;)Lf75;
++
++    move-result-object v4
++
++    if-eqz v4, :cond_2
++
++    return-object v4
++
++    :cond_2
++    add-int/lit8 v2, v2, 0x1
++
++    goto :goto_0
++
++    :cond_3
++    return-object v0
++.end method
++
++.method private static unwrapActivity(Landroid/content/Context;)Landroid/app/Activity;
++    .locals 4
++
++    const/4 v0, 0x0
++
++    const/16 v1, 0x8
++
++    :goto_0
++    if-eqz p0, :cond_2
++
++    if-ge v0, v1, :cond_2
++
++    instance-of v2, p0, Landroid/app/Activity;
++
++    if-eqz v2, :cond_0
++
++    check-cast p0, Landroid/app/Activity;
++
++    return-object p0
++
++    :cond_0
++    instance-of v2, p0, Landroid/content/ContextWrapper;
++
++    if-eqz v2, :cond_2
++
++    check-cast p0, Landroid/content/ContextWrapper;
++
++    invoke-virtual {p0}, Landroid/content/ContextWrapper;->getBaseContext()Landroid/content/Context;
++
++    move-result-object v3
++
++    if-ne v3, p0, :cond_1
++
++    goto :goto_1
++
++    :cond_1
++    move-object p0, v3
++
++    add-int/lit8 v0, v0, 0x1
++
++    goto :goto_0
++
++    :cond_2
++    :goto_1
++    const/4 v2, 0x0
++
++    return-object v2
++.end method
++
 +.method public static finishTask(Lf75;I)V
 +    .locals 5
 +
@@ -372,6 +566,12 @@
 +    sput-boolean v0, Lginlemon/flower/glass/SLHomeLayoutManager;->sBusy:Z
 +
 +    if-eqz p0, :cond_0
++
++    const/4 v1, 0x1
++
++    sput-boolean v1, Lginlemon/flower/glass/SLHomeLayoutManager;->sNeedsRefresh:Z
++
++    sput p1, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingTargetScreen:I
 +
 +    :try_start_0
 +    new-instance v1, Landroid/os/Handler;
@@ -392,7 +592,15 @@
 +
 +    invoke-direct {v2, p0, p1}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;I)V
 +
-+    const-wide/16 v3, 0x15e
++    const-wide/16 v3, 0x96
++
++    invoke-virtual {v1, v2, v3, v4}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    new-instance v2, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;
++
++    invoke-direct {v2, p0, p1}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;I)V
++
++    const-wide/16 v3, 0x1c2
 +
 +    invoke-virtual {v1, v2, v3, v4}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 +    :try_end_0
@@ -425,24 +633,268 @@
 +.end method
 +
 +.method private static getHost()Lf75;
-+    .locals 2
-+
-+    sget-object v0, Lginlemon/flower/glass/SLHomeLayoutManager;->sHomeRef:Ljava/lang/ref/WeakReference;
++    .locals 4
 +
 +    const/4 v1, 0x0
 +
-+    if-nez v0, :cond_0
++    const/16 v3, 0xa
 +
-+    return-object v1
++    sget-object v0, Lginlemon/flower/glass/SLHomeLayoutManager;->sHomeRef:Ljava/lang/ref/WeakReference;
 +
-+    :cond_0
++    if-eqz v0, :cond_1
++
 +    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
 +
 +    move-result-object v0
 +
 +    check-cast v0, Lf75;
 +
++    if-eqz v0, :cond_1
++
++    iget v2, v0, Lf75;->E:I
++
++    if-ne v2, v3, :cond_1
++
++    iget-object v2, v0, Lf75;->W:Lk85;
++
++    if-eqz v2, :cond_1
++
++    invoke-virtual {v0}, Landroid/view/View;->isAttachedToWindow()Z
++
++    move-result v2
++
++    if-eqz v2, :cond_0
++
 +    return-object v0
++
++    :cond_0
++    move-object v1, v0
++
++    :cond_1
++    sget-object v0, Lginlemon/flower/glass/SLHomeLayoutManager;->sHomeScreenRef:Ljava/lang/ref/WeakReference;
++
++    if-eqz v0, :cond_2
++
++    :try_start_0
++    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
++
++    move-result-object v0
++
++    check-cast v0, Landroid/app/Activity;
++
++    if-eqz v0, :cond_2
++
++    invoke-virtual {v0}, Landroid/app/Activity;->isFinishing()Z
++
++    move-result v2
++
++    if-nez v2, :cond_2
++
++    invoke-virtual {v0}, Landroid/app/Activity;->getWindow()Landroid/view/Window;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_2
++
++    invoke-virtual {v0}, Landroid/view/Window;->getDecorView()Landroid/view/View;
++
++    move-result-object v0
++
++    invoke-static {v0}, Lginlemon/flower/glass/SLHomeLayoutManager;->findHomePanel(Landroid/view/View;)Lf75;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_2
++
++    new-instance v2, Ljava/lang/ref/WeakReference;
++
++    invoke-direct {v2, v0}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
++
++    sput-object v2, Lginlemon/flower/glass/SLHomeLayoutManager;->sHomeRef:Ljava/lang/ref/WeakReference;
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    return-object v0
++
++    :catch_0
++    :cond_2
++    return-object v1
++.end method
++
++.method private static needsSync(Landroid/content/SharedPreferences;Lf75;)Z
++    .locals 5
++
++    const/4 v3, 0x0
++
++    const-string v2, "mode"
++
++    invoke-interface {p0, v2, v3}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
++
++    move-result v0
++
++    const-string v2, "applied_mode"
++
++    invoke-interface {p0, v2, v3}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
++
++    move-result v1
++
++    const/4 v4, 0x1
++
++    if-eq v0, v1, :cond_0
++
++    return v4
++
++    :cond_0
++    if-ne v0, v4, :cond_3
++
++    const-string v2, "layout_ver"
++
++    invoke-interface {p0, v2, v3}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
++
++    move-result v1
++
++    const/4 v0, 0x2
++
++    if-ge v1, v0, :cond_1
++
++    return v4
++
++    :cond_1
++    if-eqz p1, :cond_2
++
++    iget-object v2, p1, Lf75;->W:Lk85;
++
++    if-eqz v2, :cond_2
++
++    iget-object v2, v2, Lk85;->N:Lp45;
++
++    if-eqz v2, :cond_2
++
++    iget v0, v2, Lp45;->d:I
++
++    const-string v2, "config_id"
++
++    const/4 v1, -0x1
++
++    invoke-interface {p0, v2, v1}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
++
++    move-result v1
++
++    if-eq v1, v0, :cond_2
++
++    return v4
++
++    :cond_2
++    return v3
++
++    :cond_3
++    const-string v2, "inserted_ids"
++
++    const-string v0, ""
++
++    invoke-interface {p0, v2, v0}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v2
++
++    if-eqz v2, :cond_4
++
++    invoke-virtual {v2}, Ljava/lang/String;->length()I
++
++    move-result v1
++
++    if-lez v1, :cond_4
++
++    return v4
++
++    :cond_4
++    const-string v2, "saved_clamped"
++
++    invoke-interface {p0, v2, v0}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v2
++
++    if-eqz v2, :cond_5
++
++    invoke-virtual {v2}, Ljava/lang/String;->length()I
++
++    move-result v1
++
++    if-lez v1, :cond_5
++
++    return v4
++
++    :cond_5
++    const-string v2, "saved_grid"
++
++    invoke-interface {p0, v2, v3}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_6
++
++    return v4
++
++    :cond_6
++    return v3
++.end method
++
++.method public static forceSyncOrReconcile(Landroid/content/Context;)V
++    .locals 5
++
++    if-nez p0, :cond_0
++
++    return-void
++
++    :cond_0
++    :try_start_0
++    invoke-static {p0}, Lginlemon/flower/glass/SLHomeLayoutManager;->getPrefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
++
++    move-result-object v0
++
++    invoke-static {}, Lginlemon/flower/glass/SLHomeLayoutManager;->getHost()Lf75;
++
++    move-result-object v1
++
++    invoke-static {v0, v1}, Lginlemon/flower/glass/SLHomeLayoutManager;->needsSync(Landroid/content/SharedPreferences;Lf75;)Z
++
++    move-result v2
++
++    if-eqz v2, :cond_1
++
++    invoke-static {p0}, Lginlemon/flower/glass/SLHomeLayoutManager;->requestSync(Landroid/content/Context;)V
++
++    return-void
++
++    :cond_1
++    const-string v2, "mode"
++
++    const/4 v3, 0x0
++
++    invoke-interface {v0, v2, v3}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
++
++    move-result v2
++
++    const/4 v4, 0x1
++
++    if-ne v2, v4, :cond_2
++
++    sget-boolean v2, Lginlemon/flower/glass/SLHomeLayoutManager;->sBusy:Z
++
++    if-nez v2, :cond_2
++
++    if-eqz v1, :cond_2
++
++    const/4 v2, 0x2
++
++    const/4 v4, 0x0
++
++    invoke-static {v1, v2, v4, v3}, Lginlemon/flower/glass/SLHomeLayoutManager;->launchTask(Lf75;ILjava/util/ArrayList;I)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    :catch_0
++    :cond_2
++    return-void
 +.end method
 +
 +.method public static getMode(Landroid/content/Context;)I
@@ -632,6 +1084,14 @@
 +    return-void
 +
 +    :catch_0
++    move-exception v0
++
++    const-string v1, "SLLayout"
++
++    const-string v2, "launchTask failed"
++
++    invoke-static {v1, v2, v0}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
 +    const/4 v1, 0x0
 +
 +    sput-boolean v1, Lginlemon/flower/glass/SLHomeLayoutManager;->sBusy:Z
@@ -668,13 +1128,22 @@
 +.end method
 +
 +.method public static onHomeAttached(Lf75;)V
-+    .locals 1
++    .locals 3
 +
 +    if-nez p0, :cond_0
 +
 +    return-void
 +
 +    :cond_0
++    iget v0, p0, Lf75;->E:I
++
++    const/16 v1, 0xa
++
++    if-eq v0, v1, :cond_1
++
++    return-void
++
++    :cond_1
 +    :try_start_0
 +    new-instance v0, Ljava/lang/ref/WeakReference;
 +
@@ -686,14 +1155,27 @@
 +
 +    move-result-object v0
 +
-+    if-eqz v0, :cond_1
++    if-eqz v0, :cond_3
 +
++    invoke-static {v0}, Lginlemon/flower/glass/SLHomeLayoutManager;->unwrapActivity(Landroid/content/Context;)Landroid/app/Activity;
++
++    move-result-object v2
++
++    if-eqz v2, :cond_2
++
++    new-instance v1, Ljava/lang/ref/WeakReference;
++
++    invoke-direct {v1, v2}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
++
++    sput-object v1, Lginlemon/flower/glass/SLHomeLayoutManager;->sHomeScreenRef:Ljava/lang/ref/WeakReference;
++
++    :cond_2
 +    invoke-static {v0}, Lginlemon/flower/glass/SLHomeLayoutManager;->requestSync(Landroid/content/Context;)V
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
 +    :catch_0
-+    :cond_1
++    :cond_3
 +    return-void
 +.end method
 +
@@ -705,16 +1187,25 @@
 +    return-void
 +
 +    :cond_0
++    iget v0, p0, Lf75;->E:I
++
++    const/16 v1, 0xa
++
++    if-eq v0, v1, :cond_1
++
++    return-void
++
++    :cond_1
 +    :try_start_0
 +    sget-object v0, Lginlemon/flower/glass/SLHomeLayoutManager;->sHomeRef:Ljava/lang/ref/WeakReference;
 +
-+    if-eqz v0, :cond_1
++    if-eqz v0, :cond_2
 +
 +    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
 +
 +    move-result-object v1
 +
-+    if-ne v1, p0, :cond_1
++    if-ne v1, p0, :cond_2
 +
 +    const/4 v1, 0x0
 +
@@ -723,7 +1214,7 @@
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
 +    :catch_0
-+    :cond_1
++    :cond_2
 +    return-void
 +.end method
 +
@@ -736,10 +1227,67 @@
 +
 +    :cond_0
 +    :try_start_0
++    instance-of v0, p0, Landroid/app/Activity;
++
++    if-eqz v0, :cond_4
++
++    new-instance v0, Ljava/lang/ref/WeakReference;
++
++    invoke-direct {v0, p0}, Ljava/lang/ref/WeakReference;-><init>(Ljava/lang/Object;)V
++
++    sput-object v0, Lginlemon/flower/glass/SLHomeLayoutManager;->sHomeScreenRef:Ljava/lang/ref/WeakReference;
++
++    :cond_4
 +    invoke-static {p0}, Lginlemon/flower/glass/SLHomeLayoutManager;->getPrefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 +
 +    move-result-object v0
 +
++    invoke-static {}, Lginlemon/flower/glass/SLHomeLayoutManager;->getHost()Lf75;
++
++    move-result-object v2
++
++    invoke-static {v0, v2}, Lginlemon/flower/glass/SLHomeLayoutManager;->needsSync(Landroid/content/SharedPreferences;Lf75;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_1
++
++    invoke-static {p0}, Lginlemon/flower/glass/SLHomeLayoutManager;->requestSync(Landroid/content/Context;)V
++
++    return-void
++
++    :cond_1
++    sget-boolean v1, Lginlemon/flower/glass/SLHomeLayoutManager;->sNeedsRefresh:Z
++
++    if-eqz v1, :cond_5
++
++    if-eqz v2, :cond_5
++
++    const/4 v1, 0x0
++
++    sput-boolean v1, Lginlemon/flower/glass/SLHomeLayoutManager;->sNeedsRefresh:Z
++
++    sget v3, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingTargetScreen:I
++
++    invoke-static {v2, v3}, Lginlemon/flower/glass/SLEditPagesStore;->forceRefreshPager(Lf75;I)V
++
++    new-instance v4, Landroid/os/Handler;
++
++    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
++
++    move-result-object v5
++
++    invoke-direct {v4, v5}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
++
++    new-instance v5, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;
++
++    invoke-direct {v5, v2, v3}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;I)V
++
++    const-wide/16 v2, 0xfa
++
++    invoke-virtual {v4, v5, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    :cond_5
 +    const-string v1, "mode"
 +
 +    const/4 v2, 0x0
@@ -748,19 +1296,6 @@
 +
 +    move-result v1
 +
-+    const-string v3, "applied_mode"
-+
-+    invoke-interface {v0, v3, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
-+
-+    move-result v2
-+
-+    if-eq v1, v2, :cond_1
-+
-+    invoke-static {p0}, Lginlemon/flower/glass/SLHomeLayoutManager;->requestSync(Landroid/content/Context;)V
-+
-+    return-void
-+
-+    :cond_1
 +    const/4 v3, 0x1
 +
 +    if-ne v1, v3, :cond_3
@@ -893,10 +1428,19 @@
 +
 +    const/4 v10, 0x0
 +
++    :try_start_3
 +    invoke-virtual {v6, v10, v9}, Landroid/content/pm/LauncherApps;->getActivityList(Ljava/lang/String;Landroid/os/UserHandle;)Ljava/util/List;
 +
 +    move-result-object v10
++    :try_end_3
++    .catch Ljava/lang/Throwable; {:try_start_3 .. :try_end_3} :catch_3
 +
++    goto :goto_5
++
++    :catch_3
++    goto :goto_0
++
++    :goto_5
 +    if-nez v10, :cond_3
 +
 +    goto :goto_0
@@ -1165,6 +1709,19 @@
 +
 +    move-result-object v0
 +
++    invoke-static {}, Lginlemon/flower/glass/SLHomeLayoutManager;->getHost()Lf75;
++
++    move-result-object v3
++
++    invoke-static {v0, v3}, Lginlemon/flower/glass/SLHomeLayoutManager;->needsSync(Landroid/content/SharedPreferences;Lf75;)Z
++
++    move-result v1
++
++    if-nez v1, :cond_1
++
++    return-void
++
++    :cond_1
 +    const-string v1, "mode"
 +
 +    const/4 v2, 0x0
@@ -1173,32 +1730,17 @@
 +
 +    move-result v1
 +
-+    const-string v3, "applied_mode"
-+
-+    invoke-interface {v0, v3, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
-+
-+    move-result v3
-+
-+    if-ne v1, v3, :cond_1
-+
-+    return-void
-+
-+    :cond_1
-+    sget-boolean v3, Lginlemon/flower/glass/SLHomeLayoutManager;->sBusy:Z
++    sget-boolean v0, Lginlemon/flower/glass/SLHomeLayoutManager;->sBusy:Z
 +
 +    const/4 v4, 0x1
 +
-+    if-eqz v3, :cond_2
++    if-eqz v0, :cond_2
 +
 +    sput-boolean v4, Lginlemon/flower/glass/SLHomeLayoutManager;->sPending:Z
 +
 +    return-void
 +
 +    :cond_2
-+    invoke-static {}, Lginlemon/flower/glass/SLHomeLayoutManager;->getHost()Lf75;
-+
-+    move-result-object v3
-+
 +    if-nez v3, :cond_3
 +
 +    return-void
@@ -1466,7 +2008,7 @@
 +.end method
 --- /dev/null
 +++ b/smali/ginlemon/flower/glass/SLHomeLayoutSettings.smali
-@@ -0,0 +1,289 @@
+@@ -0,0 +1,308 @@
 +.class public final Lginlemon/flower/glass/SLHomeLayoutSettings;
 +.super Ljava/lang/Object;
 +
@@ -1565,17 +2107,36 @@
 +    :cond_3
 +    instance-of v2, p0, Lginlemon/flower/preferences/prefMenu/PrefMenuActivity;
 +
-+    if-eqz v2, :cond_4
++    if-eqz v2, :cond_6
 +
 +    move-object v1, p0
 +
 +    check-cast v1, Lginlemon/flower/preferences/prefMenu/PrefMenuActivity;
 +
 +    invoke-virtual {v1}, Lginlemon/flower/preferences/prefMenu/PrefMenuActivity;->o()V
++
++    :cond_6
++    invoke-static {p0}, Lginlemon/flower/glass/SLHomeLayoutManager;->forceSyncOrReconcile(Landroid/content/Context;)V
++
++    invoke-static {p0, v5, v0}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
++
++    move-result-object v1
++
++    invoke-virtual {v1}, Landroid/widget/Toast;->show()V
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
++    goto :goto_1
++
 +    :catch_0
++    move-exception v1
++
++    const-string v2, "SLLayout"
++
++    const-string v4, "handleAction failed"
++
++    invoke-static {v2, v4, v1}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
 +    :cond_4
 +    :goto_1
 +    return v3
@@ -1758,7 +2319,7 @@
 +.end method
 --- /dev/null
 +++ b/smali/ginlemon/flower/glass/SLHomeLayoutSql.smali
-@@ -0,0 +1,1875 @@
+@@ -0,0 +1,1879 @@
 +.class public final Lginlemon/flower/glass/SLHomeLayoutSql;
 +.super Ljava/lang/Object;
 +.implements Les4;
@@ -2308,7 +2869,7 @@
 +
 +    invoke-direct {v0}, Ljava/util/HashSet;-><init>()V
 +
-+    const-string v1, "SELECT a.intentUri, a.userId FROM Action a WHERE a.type = 7 AND a.intentUri IS NOT NULL AND (a.idLaunchable IN (SELECT idLaunchable FROM HomeItem WHERE idLaunchable IS NOT NULL AND (configId = ? OR configId = ?)) OR a.idLaunchable IN (SELECT l.id FROM Launchable l WHERE l.idParentFolderLaunchable IN (SELECT idLaunchable FROM HomeItem WHERE idLaunchable IS NOT NULL AND (configId = ? OR configId = ?))) OR a.idLaunchable IN (SELECT l.id FROM Launchable l WHERE l.iconGroupId IN (SELECT idWidget FROM HomeItem WHERE idWidget IS NOT NULL AND (configId = ? OR configId = ?))))"
++    const-string v1, "SELECT a.intentUri, a.userId FROM Action a WHERE a.type = 7 AND a.intentUri IS NOT NULL AND (a.idLaunchable IN (SELECT idLaunchable FROM HomeItem WHERE idLaunchable IS NOT NULL AND screen >= 0 AND (configId = ? OR configId = ?)) OR a.idLaunchable IN (SELECT l.id FROM Launchable l WHERE l.idParentFolderLaunchable IN (SELECT idLaunchable FROM HomeItem WHERE idLaunchable IS NOT NULL AND screen >= 0 AND (configId = ? OR configId = ?))) OR a.idLaunchable IN (SELECT l.id FROM Launchable l WHERE l.iconGroupId IN (SELECT idWidget FROM HomeItem WHERE idWidget IS NOT NULL AND screen >= 0 AND (configId = ? OR configId = ?))))"
 +
 +    invoke-interface {p0, v1}, Lrn9;->p0(Ljava/lang/String;)Lao9;
 +
@@ -3318,6 +3879,10 @@
 +
 +    invoke-static {p1, v0}, Lginlemon/flower/glass/SLHomeLayoutSql;->deleteIdList(Lrn9;Ljava/lang/String;)V
 +
++    iget-object v0, p0, Lginlemon/flower/glass/SLHomeLayoutSql;->existingClamped:Ljava/lang/String;
++
++    invoke-static {p1, v0}, Lginlemon/flower/glass/SLHomeLayoutSql;->restoreClamped(Lrn9;Ljava/lang/String;)V
++
 +    const/4 v0, 0x0
 +
 +    iput v0, p0, Lginlemon/flower/glass/SLHomeLayoutSql;->maxScreen:I
@@ -3636,7 +4201,7 @@
 +.end method
 --- /dev/null
 +++ b/smali/ginlemon/flower/glass/SLHomeLayoutTask.smali
-@@ -0,0 +1,906 @@
+@@ -0,0 +1,1009 @@
 +.class public final Lginlemon/flower/glass/SLHomeLayoutTask;
 +.super Lrxa;
 +.implements Lss4;
@@ -3811,8 +4376,19 @@
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
++    goto :goto_0
++
 +    :catch_0
++    move-exception v6
++
++    const-string v7, "SLLayout"
++
++    const-string v8, "applyDisableGrid failed"
++
++    invoke-static {v7, v8, v6}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
 +    :cond_0
++    :goto_0
 +    move/from16 v6, p3
 +
 +    if-le v3, v6, :cond_1
@@ -3862,6 +4438,28 @@
 +    const-string v9, "saved_grid"
 +
 +    invoke-interface {v8, v9, v1}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
++
++    move-result-object v8
++
++    const-string v9, "config_id"
++
++    const/4 v10, -0x1
++
++    invoke-interface {v8, v9, v10}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
++
++    move-result-object v8
++
++    const-string v9, "last_pkg_sig"
++
++    invoke-interface {v8, v9, v1}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
++
++    move-result-object v8
++
++    const-string v9, "layout_ver"
++
++    const/4 v10, 0x2
++
++    invoke-interface {v8, v9, v10}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 +
 +    move-result-object v8
 +
@@ -3929,6 +4527,14 @@
 +
 +    move-result-object v1
 +
++    const-string v2, "layout_ver"
++
++    const/4 v3, 0x2
++
++    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
++
++    move-result-object v1
++
 +    const-string v2, "applied_mode"
 +
 +    const/4 v3, 0x1
@@ -3958,24 +4564,24 @@
 +
 +    iget v7, v4, Laz4;->c:F
 +
-+    const/high16 v5, 0x42500000    # 52.0f
++    const/high16 v5, 0x42600000    # 56.0f
 +
 +    cmpg-float v6, v7, v5
 +
 +    if-gez v6, :cond_0
 +
-+    const/high16 v7, 0x42680000    # 58.0f
++    const/high16 v7, 0x42800000    # 64.0f
 +
 +    goto :goto_0
 +
 +    :cond_0
-+    const/high16 v5, 0x42700000    # 60.0f
++    const/high16 v5, 0x42880000    # 68.0f
 +
 +    cmpl-float v6, v7, v5
 +
 +    if-lez v6, :cond_1
 +
-+    const/high16 v7, 0x42680000    # 58.0f
++    const/high16 v7, 0x42800000    # 64.0f
 +
 +    :cond_1
 +    :goto_0
@@ -4007,7 +4613,7 @@
 +
 +    const/16 v18, 0x0
 +
-+    const/16 v15, 0xa
++    const/16 v15, 0x8
 +
 +    move/from16 v5, v17
 +
@@ -4027,8 +4633,19 @@
 +    :try_end_0
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
++    goto :goto_1
++
 +    :catch_0
++    move-exception v2
++
++    const-string v4, "SLLayout"
++
++    const-string v5, "applyEnableGrid failed"
++
++    invoke-static {v4, v5, v2}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
 +    :cond_2
++    :goto_1
 +    :try_start_1
 +    const-string v2, "sl_edit_pages"
 +
@@ -4256,6 +4873,14 @@
 +    goto :goto_0
 +
 +    :catch_0
++    move-exception v4
++
++    const-string v5, "SLLayout"
++
++    const-string v6, "sql tx resume failed"
++
++    invoke-static {v5, v6, v4}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
 +    iget-object v4, p0, Lginlemon/flower/glass/SLHomeLayoutTask;->host:Lf75;
 +
 +    invoke-static {v4, v2}, Lginlemon/flower/glass/SLHomeLayoutManager;->finishTask(Lf75;I)V
@@ -4304,6 +4929,33 @@
 +
 +    iget v11, v9, Lp45;->e:I
 +
++    iget-object v12, v8, Lk85;->J:Lkotlinx/coroutines/flow/StateFlow;
++
++    if-eqz v12, :cond_dock_done
++
++    invoke-interface {v12}, Lkotlinx/coroutines/flow/StateFlow;->getValue()Ljava/lang/Object;
++
++    move-result-object v12
++
++    check-cast v12, Lrb6;
++
++    if-eqz v12, :cond_dock_done
++
++    iget-object v12, v12, Lrb6;->c:Laz4;
++
++    if-eqz v12, :cond_dock_done
++
++    iget-object v12, v12, Laz4;->k:Lo43;
++
++    if-eqz v12, :cond_dock_done
++
++    iget-boolean v12, v12, Lo43;->a:Z
++
++    if-nez v12, :cond_dock_done
++
++    const/4 v11, -0x1
++
++    :cond_dock_done
 +    invoke-static {v6}, Lginlemon/flower/glass/SLHomeLayoutManager;->targetRows(Landroid/content/Context;)I
 +
 +    move-result v12
@@ -4383,11 +5035,9 @@
 +
 +    iget-object v4, v4, Lf75;->W:Lk85;
 +
-+    iget-object v4, v4, Lk85;->N:Lp45;
++    iget-object v4, v4, Lk85;->e:Ln65;
 +
-+    iget-object v4, v4, Lp45;->b:Lhec;
-+
-+    iget-object v4, v4, Lhec;->f:Lv35;
++    iget-object v4, v4, Ln65;->g:Lv35;
 +
 +    iget-object v4, v4, Lv35;->c:Luh9;
 +
@@ -4523,7 +5173,17 @@
 +    :try_end_2
 +    .catch Ljava/lang/Throwable; {:try_start_2 .. :try_end_2} :catch_2
 +
++    goto :goto_1
++
 +    :catch_2
++    move-exception v4
++
++    const-string v5, "SLLayout"
++
++    const-string v6, "post-tx apply failed"
++
++    invoke-static {v5, v6, v4}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
 +    :cond_7
 +    :goto_1
 +    iget-object v4, p0, Lginlemon/flower/glass/SLHomeLayoutTask;->host:Lf75;
@@ -4535,6 +5195,14 @@
 +    return-object v0
 +
 +    :catch_1
++    move-exception v4
++
++    const-string v5, "SLLayout"
++
++    const-string v6, "sql tx start failed"
++
++    invoke-static {v5, v6, v4}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
 +    iget-object v4, p0, Lginlemon/flower/glass/SLHomeLayoutTask;->host:Lf75;
 +
 +    invoke-static {v4, v2}, Lginlemon/flower/glass/SLHomeLayoutManager;->finishTask(Lf75;I)V
