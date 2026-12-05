@@ -37,22 +37,36 @@ def verify_decoded(root: Path) -> None:
         p = glass / name
         must(p.is_file() and p.stat().st_size > 0, f"missing {p}")
 
-    # Hooks in PrefMenuActivity, f75, HomeScreen
+    # Hooks in PrefMenuActivity / SLModSettings (moved into Mod Settings in 660326), f75, HomeScreen
+    ver_code = int(m.group(1))
     pm = (root / "smali/ginlemon/flower/preferences/prefMenu/PrefMenuActivity.smali").read_text()
-    must(
-        "Lginlemon/flower/glass/SLHomeLayoutSettings;->injectLayoutSection(Landroid/content/Context;Ljava/util/ArrayList;)V"
-        in pm,
-        "PrefMenuActivity.o() missing injectLayoutSection hook",
-    )
-    must(
-        "Lginlemon/flower/glass/SLHomeLayoutSettings;->handleAction(Landroid/app/Activity;Ljava/lang/String;)Z"
-        in pm,
-        "PrefMenuActivity.p() missing handleAction hook",
-    )
-    must(
-        pm.index("SLModSettings;->injectNativeMenuItem") < pm.index("SLHomeLayoutSettings;->injectLayoutSection"),
-        "injectLayoutSection must run after SLModSettings.injectNativeMenuItem",
-    )
+    if ver_code >= 660326:
+        must(
+            "SLHomeLayoutSettings;->injectLayoutSection" not in pm,
+            "PrefMenuActivity.o() still injects Layout section in >= 660326",
+        )
+        mod_set = (root / "smali_classes4/SLModSettings.smali").read_text()
+        must(
+            "LSLModLayoutSection;->add(Landroid/widget/LinearLayout;Landroid/content/Context;LSLAgendaTheme;III)V"
+            in mod_set,
+            "SLModSettings.openControlCenter() missing SLModLayoutSection.add hook",
+        )
+        must((root / "smali_classes4/SLModLayoutSection.smali").is_file(), "missing SLModLayoutSection.smali")
+    else:
+        must(
+            "Lginlemon/flower/glass/SLHomeLayoutSettings;->injectLayoutSection(Landroid/content/Context;Ljava/util/ArrayList;)V"
+            in pm,
+            "PrefMenuActivity.o() missing injectLayoutSection hook",
+        )
+        must(
+            "Lginlemon/flower/glass/SLHomeLayoutSettings;->handleAction(Landroid/app/Activity;Ljava/lang/String;)Z"
+            in pm,
+            "PrefMenuActivity.p() missing handleAction hook",
+        )
+        must(
+            pm.index("SLModSettings;->injectNativeMenuItem") < pm.index("SLHomeLayoutSettings;->injectLayoutSection"),
+            "injectLayoutSection must run after SLModSettings.injectNativeMenuItem",
+        )
 
     f75 = (root / "smali/f75.smali").read_text()
     must("SLHomeLayoutManager;->onHomeAttached(Lf75;)V" in f75, "f75 missing onHomeAttached hook")
