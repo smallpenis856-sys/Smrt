@@ -5,7 +5,7 @@
    renameManifestPackage: null
  versionInfo:
 -  versionCode: 660320
-+  versionCode: 660322
++  versionCode: 660323
    versionName: 6.6 build 026
  resourcesAreCompressed: false
  sharedLibrary: false
@@ -40,33 +40,6 @@
      iget-object v0, p0, Lginlemon/flower/HomeScreen;->B0:Lej1;
  
      const/4 v1, 0x1
---- a/smali/ginlemon/flower/preferences/prefMenu/PrefMenuActivity.smali
-+++ b/smali/ginlemon/flower/preferences/prefMenu/PrefMenuActivity.smali
-@@ -618,6 +618,8 @@
- 
-     invoke-static {v2}, LSLModSettings;->injectNativeMenuItem(Ljava/util/ArrayList;)V
- 
-+    invoke-static {p0, v2}, Lginlemon/flower/glass/SLHomeLayoutSettings;->injectLayoutSection(Landroid/content/Context;Ljava/util/ArrayList;)V
-+
-     invoke-virtual {v0, v2}, Lso8;->n(Ljava/util/AbstractList;)V
- 
-     invoke-static {p0}, LSLDebloat;->hideSettingsPromoViews(Landroid/app/Activity;)V
-@@ -2362,6 +2364,15 @@
- .method public final p(Ljava/lang/String;)V
-     .locals 2
- 
-+    invoke-static {p0, p1}, Lginlemon/flower/glass/SLHomeLayoutSettings;->handleAction(Landroid/app/Activity;Ljava/lang/String;)Z
-+
-+    move-result v0
-+
-+    if-eqz v0, :cond_sl_layout
-+
-+    return-void
-+
-+    :cond_sl_layout
-     invoke-static {p0, p1}, LSLModSettings;->handlePrefMenuAction(Landroid/app/Activity;Ljava/lang/String;)Z
- 
-     move-result v0
 --- a/smali/ginlemon/flower/glass/SLEditPagesStore.smali
 +++ b/smali/ginlemon/flower/glass/SLEditPagesStore.smali
 @@ -749,6 +749,15 @@
@@ -133,6 +106,33 @@
      invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
  
      move-result-object v1
+--- a/smali/ginlemon/flower/preferences/prefMenu/PrefMenuActivity.smali
++++ b/smali/ginlemon/flower/preferences/prefMenu/PrefMenuActivity.smali
+@@ -618,6 +618,8 @@
+ 
+     invoke-static {v2}, LSLModSettings;->injectNativeMenuItem(Ljava/util/ArrayList;)V
+ 
++    invoke-static {p0, v2}, Lginlemon/flower/glass/SLHomeLayoutSettings;->injectLayoutSection(Landroid/content/Context;Ljava/util/ArrayList;)V
++
+     invoke-virtual {v0, v2}, Lso8;->n(Ljava/util/AbstractList;)V
+ 
+     invoke-static {p0}, LSLDebloat;->hideSettingsPromoViews(Landroid/app/Activity;)V
+@@ -2362,6 +2364,15 @@
+ .method public final p(Ljava/lang/String;)V
+     .locals 2
+ 
++    invoke-static {p0, p1}, Lginlemon/flower/glass/SLHomeLayoutSettings;->handleAction(Landroid/app/Activity;Ljava/lang/String;)Z
++
++    move-result v0
++
++    if-eqz v0, :cond_sl_layout
++
++    return-void
++
++    :cond_sl_layout
+     invoke-static {p0, p1}, LSLModSettings;->handlePrefMenuAction(Landroid/app/Activity;Ljava/lang/String;)Z
+ 
+     move-result v0
 --- /dev/null
 +++ b/smali/ginlemon/flower/glass/SLHomeLayoutApp.smali
 @@ -0,0 +1,70 @@
@@ -208,7 +208,7 @@
 +.end method
 --- /dev/null
 +++ b/smali/ginlemon/flower/glass/SLHomeLayoutManager.smali
-@@ -0,0 +1,1623 @@
+@@ -0,0 +1,1714 @@
 +.class public final Lginlemon/flower/glass/SLHomeLayoutManager;
 +.super Ljava/lang/Object;
 +
@@ -254,7 +254,7 @@
 +
 +.field public static final KEY_SAVED_GRID:Ljava/lang/String; = "saved_grid"
 +
-+.field public static final LAYOUT_VER:I = 0x2
++.field public static final LAYOUT_VER:I = 0x3
 +
 +.field public static final MODE_ALL_APPS:I = 0x0
 +
@@ -273,6 +273,8 @@
 +.field private static volatile sNeedsRefresh:Z
 +
 +.field private static volatile sPending:Z
++
++.field public static volatile sPendingClampPages:I
 +
 +.field private static volatile sPendingTargetScreen:I
 +
@@ -311,7 +313,9 @@
 +
 +    move-result-object v0
 +
-+    invoke-virtual {v0}, Landroid/content/Intent;->toURI()Ljava/lang/String;
++    const/4 v1, 0x0
++
++    invoke-virtual {v0, v1}, Landroid/content/Intent;->toUri(I)Ljava/lang/String;
 +
 +    move-result-object v0
 +
@@ -558,8 +562,67 @@
 +    return-object v2
 +.end method
 +
++.method public static clampDisablePages(Lf75;I)V
++    .locals 3
++
++    if-eqz p0, :cond_0
++
++    if-lez p1, :cond_0
++
++    :try_start_0
++    invoke-virtual {p0}, Landroid/view/View;->getContext()Landroid/content/Context;
++
++    move-result-object v0
++
++    if-eqz v0, :cond_0
++
++    invoke-static {v0}, Lginlemon/flower/glass/SLHomeLayoutManager;->getMode(Landroid/content/Context;)I
++
++    move-result v0
++
++    if-nez v0, :cond_0
++
++    iget-object v0, p0, Lf75;->W:Lk85;
++
++    if-eqz v0, :cond_0
++
++    iget-object v0, v0, Lk85;->N:Lp45;
++
++    if-eqz v0, :cond_0
++
++    iget-object v0, v0, Lp45;->n:Lkotlinx/coroutines/flow/MutableStateFlow;
++
++    if-eqz v0, :cond_0
++
++    invoke-interface {v0}, Lkotlinx/coroutines/flow/MutableStateFlow;->getValue()Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Ljava/lang/Number;
++
++    if-eqz v1, :cond_0
++
++    invoke-virtual {v1}, Ljava/lang/Number;->intValue()I
++
++    move-result v2
++
++    if-le v2, p1, :cond_0
++
++    invoke-static {p1}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
++
++    move-result-object v1
++
++    invoke-interface {v0, v1}, Lkotlinx/coroutines/flow/MutableStateFlow;->setValue(Ljava/lang/Object;)V
++    :try_end_0
++    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
++
++    :catch_0
++    :cond_0
++    return-void
++.end method
++
 +.method public static finishTask(Lf75;I)V
-+    .locals 5
++    .locals 6
 +
 +    const/4 v0, 0x0
 +
@@ -573,6 +636,8 @@
 +
 +    sput p1, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingTargetScreen:I
 +
++    sget v5, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingClampPages:I
++
 +    :try_start_0
 +    new-instance v1, Landroid/os/Handler;
 +
@@ -584,13 +649,13 @@
 +
 +    new-instance v2, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;
 +
-+    invoke-direct {v2, p0, p1}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;I)V
++    invoke-direct {v2, p0, p1, v5}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;II)V
 +
 +    invoke-virtual {v1, v2}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 +
 +    new-instance v2, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;
 +
-+    invoke-direct {v2, p0, p1}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;I)V
++    invoke-direct {v2, p0, p1, v5}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;II)V
 +
 +    const-wide/16 v3, 0x96
 +
@@ -598,9 +663,19 @@
 +
 +    new-instance v2, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;
 +
-+    invoke-direct {v2, p0, p1}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;I)V
++    invoke-direct {v2, p0, p1, v5}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;II)V
 +
 +    const-wide/16 v3, 0x1c2
++
++    invoke-virtual {v1, v2, v3, v4}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    if-lez v5, :cond_0
++
++    new-instance v2, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;
++
++    invoke-direct {v2, p0, p1, v5}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;II)V
++
++    const-wide/16 v3, 0x384
 +
 +    invoke-virtual {v1, v2, v3, v4}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 +    :try_end_0
@@ -753,7 +828,7 @@
 +
 +    move-result v1
 +
-+    const/4 v0, 0x2
++    const/4 v0, 0x3
 +
 +    if-ge v1, v0, :cond_1
 +
@@ -1269,6 +1344,15 @@
 +
 +    sget v3, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingTargetScreen:I
 +
++    sget v6, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingClampPages:I
++
++    sput v1, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingClampPages:I
++
++    if-lez v6, :cond_no_clamp
++
++    invoke-static {v2, v6}, Lginlemon/flower/glass/SLHomeLayoutManager;->clampDisablePages(Lf75;I)V
++
++    :cond_no_clamp
 +    invoke-static {v2, v3}, Lginlemon/flower/glass/SLEditPagesStore;->forceRefreshPager(Lf75;I)V
 +
 +    new-instance v4, Landroid/os/Handler;
@@ -1281,7 +1365,7 @@
 +
 +    new-instance v5, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;
 +
-+    invoke-direct {v5, v2, v3}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;I)V
++    invoke-direct {v5, v2, v3, v6}, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;-><init>(Lf75;II)V
 +
 +    const-wide/16 v2, 0xfa
 +
@@ -1772,6 +1856,13 @@
 +    return-void
 +
 +    :cond_0
++    if-eqz p1, :cond_set_mode_write
++
++    const/4 v0, 0x0
++
++    sput v0, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingClampPages:I
++
++    :cond_set_mode_write
 +    :try_start_0
 +    invoke-static {p0}, Lginlemon/flower/glass/SLHomeLayoutManager;->getPrefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
 +
@@ -1961,20 +2052,22 @@
 +.end method
 --- /dev/null
 +++ b/smali/ginlemon/flower/glass/SLHomeLayoutRefreshRun.smali
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,55 @@
 +.class public final Lginlemon/flower/glass/SLHomeLayoutRefreshRun;
 +.super Ljava/lang/Object;
 +.implements Ljava/lang/Runnable;
 +
 +
 +# instance fields
++.field private final clampPages:I
++
 +.field private final host:Lf75;
 +
 +.field private final targetScreen:I
 +
 +
 +# direct methods
-+.method public constructor <init>(Lf75;I)V
++.method public constructor <init>(Lf75;II)V
 +    .locals 0
 +
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -1982,6 +2075,8 @@
 +    iput-object p1, p0, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;->host:Lf75;
 +
 +    iput p2, p0, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;->targetScreen:I
++
++    iput p3, p0, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;->clampPages:I
 +
 +    return-void
 +.end method
@@ -1994,8 +2089,15 @@
 +    :try_start_0
 +    iget-object v0, p0, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;->host:Lf75;
 +
-+    if-eqz v0, :cond_0
++    if-eqz v0, :cond_1
 +
++    iget v1, p0, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;->clampPages:I
++
++    if-lez v1, :cond_0
++
++    invoke-static {v0, v1}, Lginlemon/flower/glass/SLHomeLayoutManager;->clampDisablePages(Lf75;I)V
++
++    :cond_0
 +    iget v1, p0, Lginlemon/flower/glass/SLHomeLayoutRefreshRun;->targetScreen:I
 +
 +    invoke-static {v0, v1}, Lginlemon/flower/glass/SLEditPagesStore;->forceRefreshPager(Lf75;I)V
@@ -2003,7 +2105,7 @@
 +    .catch Ljava/lang/Throwable; {:try_start_0 .. :try_end_0} :catch_0
 +
 +    :catch_0
-+    :cond_0
++    :cond_1
 +    return-void
 +.end method
 --- /dev/null
@@ -2560,9 +2662,9 @@
 +
 +    const-wide/high16 v0, 0x4010000000000000L    # 4.0
 +
-+    cmpl-double v1, v4, v0
++    cmpl-double v4, v4, v0
 +
-+    if-lez v1, :cond_3
++    if-lez v4, :cond_3
 +
 +    sub-double v6, v0, v10
 +
@@ -4201,7 +4303,7 @@
 +.end method
 --- /dev/null
 +++ b/smali/ginlemon/flower/glass/SLHomeLayoutTask.smali
-@@ -0,0 +1,1009 @@
+@@ -0,0 +1,1027 @@
 +.class public final Lginlemon/flower/glass/SLHomeLayoutTask;
 +.super Lrxa;
 +.implements Lss4;
@@ -4457,7 +4559,7 @@
 +
 +    const-string v9, "layout_ver"
 +
-+    const/4 v10, 0x2
++    const/4 v10, 0x3
 +
 +    invoke-interface {v8, v9, v10}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 +
@@ -4470,6 +4572,8 @@
 +    move-result-object v8
 +
 +    invoke-interface {v8}, Landroid/content/SharedPreferences$Editor;->commit()Z
++
++    sput v6, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingClampPages:I
 +
 +    if-gez v5, :cond_3
 +
@@ -4529,7 +4633,7 @@
 +
 +    const-string v2, "layout_ver"
 +
-+    const/4 v3, 0x2
++    const/4 v3, 0x3
 +
 +    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
 +
@@ -4694,6 +4798,10 @@
 +    move-result-object v5
 +
 +    invoke-interface {v4, v5}, Lkotlinx/coroutines/flow/MutableStateFlow;->setValue(Ljava/lang/Object;)V
++
++    const/4 v5, 0x0
++
++    sput v5, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingClampPages:I
 +
 +    return-void
 +.end method
@@ -4880,6 +4988,10 @@
 +    const-string v6, "sql tx resume failed"
 +
 +    invoke-static {v5, v6, v4}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    const/4 v5, 0x0
++
++    sput v5, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingClampPages:I
 +
 +    iget-object v4, p0, Lginlemon/flower/glass/SLHomeLayoutTask;->host:Lf75;
 +
@@ -5119,6 +5231,10 @@
 +
 +    if-ne v1, v5, :cond_7
 +
++    const/4 v5, 0x0
++
++    sput v5, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingClampPages:I
++
 +    invoke-interface {v7}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
 +
 +    move-result-object v5
@@ -5202,6 +5318,10 @@
 +    const-string v6, "sql tx start failed"
 +
 +    invoke-static {v5, v6, v4}, Landroid/util/Log;->e(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
++
++    const/4 v5, 0x0
++
++    sput v5, Lginlemon/flower/glass/SLHomeLayoutManager;->sPendingClampPages:I
 +
 +    iget-object v4, p0, Lginlemon/flower/glass/SLHomeLayoutTask;->host:Lf75;
 +
