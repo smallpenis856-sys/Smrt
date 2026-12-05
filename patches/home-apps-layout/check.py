@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify Launcher Settings 'Layout' section & Home Apps mode (660323)."""
+"""Verify Launcher Settings 'Layout' section & Home Apps mode (660324)."""
 
 import math
 import re
@@ -12,6 +12,7 @@ from pathlib import Path
 EXPECTED_CLASSES = [
     "SLHomeLayoutApp.smali",
     "SLHomeLayoutManager.smali",
+    "SLHomeLayoutMetrics.smali",
     "SLHomeLayoutReconcileRun.smali",
     "SLHomeLayoutRefreshRun.smali",
     "SLHomeLayoutSettings.smali",
@@ -29,7 +30,7 @@ def must(cond: bool, msg: str) -> None:
 def verify_decoded(root: Path) -> None:
     yml = (root / "apktool.yml").read_text()
     m = re.search(r"versionCode:\s*'?(\d+)'?", yml)
-    must(m is not None and int(m.group(1)) >= 660323, f"versionCode < 660323 in apktool.yml")
+    must(m is not None and int(m.group(1)) >= 660324, f"versionCode < 660324 in apktool.yml")
 
     glass = root / "smali/ginlemon/flower/glass"
     for name in EXPECTED_CLASSES:
@@ -82,9 +83,13 @@ def verify_decoded(root: Path) -> None:
         "sNeedsRefresh:Z",
         "sPendingClampPages:I",
         "sPendingTargetScreen:I",
+        "sCachedHomeApps:Z",
+        "sModeReady:Z",
         '"layout_ver"',
-        "LAYOUT_VER:I = 0x3",
+        "LAYOUT_VER:I = 0x4",
+        "public static isHomeAppsCached(Landroid/content/Context;)Z",
         "public static clampDisablePages(Lf75;I)V",
+        "SLHomeLayoutMetrics;->reapplyHomeMetrics(Lf75;)V",
         "Landroid/content/Intent;->toUri(I)Ljava/lang/String;",
         "private static findHomePanel(Landroid/view/View;)Lf75;",
         "private static unwrapActivity(Landroid/content/Context;)Landroid/app/Activity;",
@@ -138,14 +143,62 @@ def verify_decoded(root: Path) -> None:
     must("const/16 v15, 0x8" in ebody, "applyEnableGrid must pass mask 0x8 to rb6.a (sets defaultPage=0)")
     must("const/16 v15, 0xa" not in ebody, "applyEnableGrid still using old mask 0xa")
 
-    # Ensure SLHomeLayoutRefreshRun forwards clampPages to clampDisablePages
+    # targetRows must be 5 (4 on compact <720dp) in 660324 — never crammed 6 rows
+    ti = mgr_src.index(" targetRows(")
+    te = mgr_src.index(".end method", ti)
+    tbody = mgr_src[ti:te]
+    must("const/4 v0, 0x5" in tbody, "targetRows default must be 5")
+    must("const/16 v1, 0x2d0" in tbody, "targetRows compact threshold must be 720dp (0x2d0)")
+    must("const/4 v0, 0x4" in tbody, "targetRows compact fallback must be 4")
+
+    # Home grid metrics hooks (strictly scoped to Home widgetPager 0x7f0a035b on E==0xa)
+    l18_src = (root / "smali/l18.smali").read_text()
+    must(
+        l18_src.count(
+            "SLHomeLayoutMetrics;->adjustHomeMetrics(Lginlemon/flower/panels/superWidgetPanel/WidgetPager;Ljl1;)Ljl1;"
+        )
+        == 2,
+        "l18.smali must call adjustHomeMetrics in both <init> and i(Ljl1;)",
+    )
+    r65_src = (root / "smali/r65.smali").read_text()
+    must(
+        "SLHomeLayoutMetrics;->adjustHomeDragMetrics(Lf75;Lq75;)Lq75;" in r65_src,
+        "r65.smali missing adjustHomeDragMetrics hook",
+    )
+    lv_src = (root / "smali/ginlemon/flower/launchable/view/LaunchableView.smali").read_text()
+    must(
+        "SLHomeLayoutMetrics;->labelGapDp(Landroid/view/View;)F" in lv_src,
+        "LaunchableView.onLayout missing labelGapDp hook",
+    )
+    met_src = (glass / "SLHomeLayoutMetrics.smali").read_text()
+    for token in (
+        "0x7f0a035b",
+        "0x7f0a017f",
+        '"home_dock_pill"',
+        '"sl_pill_settings"',
+        '"home_pill_size"',
+        "Lf75;->E:I",
+        "Lf75;->N:Lginlemon/flower/panels/superWidgetPanel/WidgetPager;",
+        "0x40c00000",  # 6.0f dp label gap
+        "0x40800000",  # 4.0f dp stock fallback
+        "0x430c0000",  # 140.0f dp pill base margin
+        "0x42840000",  # 66.0f dp 5-row vGap cap
+        "0x42980000",  # 76.0f dp 4-row vGap cap
+    ):
+        must(token in met_src, f"SLHomeLayoutMetrics missing {token}")
+
+    # Ensure SLHomeLayoutRefreshRun forwards clampPages to clampDisablePages and reapplies metrics
     rr_src = (glass / "SLHomeLayoutRefreshRun.smali").read_text()
     must(
         "SLHomeLayoutManager;->clampDisablePages(Lf75;I)V" in rr_src,
         "SLHomeLayoutRefreshRun missing clampDisablePages call",
     )
+    must(
+        "SLHomeLayoutMetrics;->reapplyHomeMetrics(Lf75;)V" in rr_src,
+        "SLHomeLayoutRefreshRun missing reapplyHomeMetrics call",
+    )
 
-    # Strict ART wide-pair & type-lattice bytecode verification across all 7 SLHomeLayout* classes
+    # Strict ART wide-pair & type-lattice bytecode verification across all 8 SLHomeLayout* classes
     for name in EXPECTED_CLASSES:
         errs = verify_smali_art(glass / name)
         must(not errs, f"ART verifier errors in {name}: {errs[:3]}")
@@ -166,10 +219,13 @@ def verify_decoded(root: Path) -> None:
                     f"{name}:{idx+1} move-exception preceded by fallthrough insn: {prev!r}",
                 )
 
-    # Public XML confirms radio icon IDs exist
+    # Public XML confirms radio icon & Home pager/content IDs exist
     pub = (root / "res/values/public.xml").read_text()
     must('name="btn_radio_off_mtrl" id="0x7f080111"' in pub, "0x7f080111 mismatch in public.xml")
     must('name="btn_radio_on_mtrl" id="0x7f080113"' in pub, "0x7f080113 mismatch in public.xml")
+    must('name="homeContent" id="0x7f0a017f"' in pub, "0x7f0a017f mismatch in public.xml")
+    must('name="widgetPager" id="0x7f0a035b"' in pub, "0x7f0a035b mismatch in public.xml")
+    must('name="dockPager" id="0x7f0a0102"' in pub, "0x7f0a0102 mismatch in public.xml")
 
     # Live SQLite3 schema dry-run against v44.smali DDL
     v44 = (root / "smali/v44.smali").read_text()
@@ -604,6 +660,31 @@ def verify_smali_art(path: Path) -> list[str]:
                 need(rn(parts[2]), "J" if op.startswith("long") else "D")
                 set_s(st, rn(parts[1]), "I")
                 prop(pc + 1, st)
+            elif op == "int-to-float":
+                need(rn(parts[2]), "I")
+                set_s(st, rn(parts[1]), "F")
+                prop(pc + 1, st)
+            elif op == "float-to-int":
+                need(rn(parts[2]), "F")
+                set_s(st, rn(parts[1]), "I")
+                prop(pc + 1, st)
+            elif op == "neg-float":
+                need(rn(parts[2]), "F")
+                set_s(st, rn(parts[1]), "F")
+                prop(pc + 1, st)
+            elif op == "neg-int":
+                need(rn(parts[2]), "I")
+                set_s(st, rn(parts[1]), "I")
+                prop(pc + 1, st)
+            elif op.startswith(("add-float", "sub-float", "mul-float", "div-float", "rem-float")):
+                if op.endswith("/2addr"):
+                    need(rn(parts[1]), "F")
+                    need(rn(parts[2]), "F")
+                else:
+                    need(rn(parts[2]), "F")
+                    need(rn(parts[3]), "F")
+                set_s(st, rn(parts[1]), "F")
+                prop(pc + 1, st)
             elif op in ("cmpl-float", "cmpg-float", "cmpl-double", "cmpg-double", "cmp-long"):
                 tp = "F" if "float" in op else ("D" if "double" in op else "J")
                 need(rn(parts[2]), tp)
@@ -620,8 +701,12 @@ def verify_smali_art(path: Path) -> list[str]:
                 set_w(st, rn(parts[1]), "D_LO", "D_HI")
                 prop(pc + 1, st)
             elif op.startswith(("add-long", "sub-long")):
-                need(rn(parts[2]), "J")
-                need(rn(parts[3]), "J")
+                if op.endswith("/2addr"):
+                    need(rn(parts[1]), "J")
+                    need(rn(parts[2]), "J")
+                else:
+                    need(rn(parts[2]), "J")
+                    need(rn(parts[3]), "J")
                 set_w(st, rn(parts[1]), "J_LO", "J_HI")
                 prop(pc + 1, st)
             elif op.startswith(("add-int", "sub-int", "mul-int", "div-int", "rem-int", "and-int", "or-int", "xor-int")):
@@ -683,7 +768,7 @@ def main() -> None:
     verify_decoded(Path(sys.argv[1]))
     if len(sys.argv) >= 3:
         verify_apk(Path(sys.argv[2]))
-    print("OK: home-apps-layout (660323) checks passed")
+    print("OK: home-apps-layout (660324) checks passed")
 
 
 if __name__ == "__main__":
