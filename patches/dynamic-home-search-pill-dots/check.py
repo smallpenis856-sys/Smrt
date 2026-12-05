@@ -73,7 +73,13 @@ def main() -> int:
     ):
         assert needle in morph, f"Missing {needle} in SLDockSearchPill$MorphListener.smali"
 
-    # 5. SLDockSearchPill presets, glass background, morphing, lifecycle cleanup
+    # 5. SLDockSearchPill presets, glass background, morphing, 1s auto-revert, lifecycle cleanup
+    rev_p = glass / "SLDockSearchPill$RevertRunnable.smali"
+    assert rev_p.is_file(), "Missing SLDockSearchPill$RevertRunnable.smali"
+    rev = rev_p.read_text(encoding="utf-8")
+    assert ".implements Ljava/lang/Runnable;" in rev
+    assert "SLDockSearchPill;->revertToSearch()V" in rev
+
     pill = pill_p.read_text(encoding="utf-8")
     for needle in (
         "const/16 v1, 0x48",
@@ -85,11 +91,16 @@ def main() -> int:
         "Lq33;->D:F",
         "0x7f0a023d",
         "0xdc",
+        "0x3e8",
         "DecelerateInterpolator",
         "SLPillDotsView;->computeCompactWidthDp(II)I",
         ".method public static syncFromIndicator(Lginlemon/flower/homePanel/IndicatorView;I)V",
         ".method public static refreshIndicatorVisibility(Lginlemon/flower/homePanel/IndicatorView;)V",
         ".method public setPageState(IIIZLginlemon/flower/homePanel/IndicatorView;)V",
+        ".method public revertToSearch()V",
+        "removeCallbacks(Ljava/lang/Runnable;)Z",
+        "postDelayed(Ljava/lang/Runnable;J)Z",
+        "isAttachedToWindow()Z",
     ):
         assert needle in pill, f"Missing {needle} in SLDockSearchPill.smali"
 

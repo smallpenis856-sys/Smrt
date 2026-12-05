@@ -33,8 +33,18 @@ Max width is clamped to `148 dp`; for very large page counts (`10+` pages), dot 
 - APK SHA-256: `d6417cf84aa627b13e4f97804e486cc17942aea989f995134b7b1c4526d4ed3f`
 - Signing: APK Signature Scheme **v2 + v3** (v1 disabled), **same** RSA-2048 ephemeral test certificate as `660316` (`SHA-256: 4e828b5ebfeda9d4671d71f328c0e4b60669c179a5c5f34e43d484d6a6481f6d`). Updates cleanly over `660316`; uninstall older `<= 660315` builds (different pre-restart cert) after backing up settings.
 
+## 1-Second Auto-Revert to Search Pill (`660318`)
+
+Incremental update (`dots-auto-revert-1s.patch`, keeping `660317` at git commit `0d266ec`):
+
+- After swiping to a secondary page (Page 2, 3, …), the compact rounded page indicator dots pill stays visible for **1 second (`1000 ms`, `0x3e8`)** and then smoothly morphs back (`220 ms`) into the full **`🔍 Search`** pill (re-enabling Search tap on every page, matching iOS Home Screen Spotlight behavior).
+- Swiping again or tapping a dot before the 1-second timer expires cancels and resets the timer (`removeCallbacks` + `postDelayed(..., 1000L)`).
+- Added `smali/ginlemon/flower/glass/SLDockSearchPill$RevertRunnable.smali` and `SLDockSearchPill.revertToSearch()V`, with callback cleanup in `onDetachedFromWindow()` and defensive re-scheduling in `onAttachedToWindow()`.
+- External `@id/page_indicator` stays hidden on secondary pages even after reverting to `🔍 Search` (no duplicate dots); on Page 1 it remains below `🔍 Search`.
+- Artifact (`SmartLauncher-SearchPolish.apk`, updated in place): `23,524,423` B, `versionCode 660318`, APK SHA-256 `0b8ee2fe53e82a9e632d42fdcefe95ba980f4c8c880e2579ee15533c9c106395`, signed with the **same** RSA-2048 v2+v3 test cert (`4e828b5ebfeda9d4671d71f328c0e4b60669c179a5c5f34e43d484d6a6481f6d`).
+
 ## Verification
 
 ```bash
-python3 patches/dynamic-home-search-pill-dots/check.py /tmp/verify7
+python3 patches/dynamic-home-search-pill-dots/check.py /tmp/verify8
 ```
