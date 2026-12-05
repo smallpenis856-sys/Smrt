@@ -1,0 +1,998 @@
+--- a/apktool.yml
++++ b/apktool.yml
+@@ -12,7 +12,7 @@
+   forcedPackageId: 127
+   renameManifestPackage: null
+ versionInfo:
+-  versionCode: 660324
++  versionCode: 660325
+   versionName: 6.6 build 026
+ resourcesAreCompressed: false
+ sharedLibrary: false
+--- a/smali_classes4/SLGlassClockView.smali
++++ b/smali_classes4/SLGlassClockView.smali
+@@ -88,7 +88,7 @@
+ 
+ .field private static volatile sShowDate:Z = true
+ 
+-.field private static volatile sShowWeather:Z = true
++.field private static volatile sShowWeather:Z = false
+ 
+ .field private static volatile sStretch:I = 0x0
+ 
+@@ -411,7 +411,7 @@
+     iput-boolean v1, p0, LSLGlassClockView;->cachedShowDate:Z
+ 
+     .line 132
+-    iput-boolean v1, p0, LSLGlassClockView;->cachedShowWeather:Z
++    iput-boolean v2, p0, LSLGlassClockView;->cachedShowWeather:Z
+ 
+     .line 133
+     iput-boolean v1, p0, LSLGlassClockView;->cachedFade:Z
+@@ -1663,278 +1663,8 @@
+ .end method
+ 
+ .method private drawWeatherBlock(Landroid/graphics/Canvas;II)V
+-    .locals 10
+-
+-    .line 881
+-    iget v0, p0, LSLGlassClockView;->digitsLeftX:F
+-
+-    int-to-float p2, p2
+-
+-    const v1, 0x3d6147ae    # 0.055f
+-
+-    mul-float/2addr v1, p2
+-
+-    invoke-static {v0, v1}, Ljava/lang/Math;->max(FF)F
+-
+-    move-result v0
+-
+-    const v1, 0x3d4ccccd    # 0.05f
+-
+-    mul-float/2addr p2, v1
+-
+-    .line 882
+-    invoke-virtual {p0}, LSLGlassClockView;->getContext()Landroid/content/Context;
+-
+-    move-result-object v1
+-
+-    const/high16 v2, 0x41580000    # 13.5f
+-
+-    invoke-static {v1, v2}, LSLGlassClockView;->dpf(Landroid/content/Context;F)F
+-
+-    move-result v1
+-
+-    invoke-virtual {p0}, LSLGlassClockView;->getContext()Landroid/content/Context;
+-
+-    move-result-object v2
+-
+-    const/high16 v3, 0x41980000    # 19.0f
+-
+-    invoke-static {v2, v3}, LSLGlassClockView;->dpf(Landroid/content/Context;F)F
+-
+-    move-result v2
+-
+-    invoke-static {p2, v1, v2}, LSLGlassClockView;->clampFloat(FFF)F
+-
+-    move-result p2
+-
+-    const v1, 0x3f5c28f6    # 0.86f
+-
+-    mul-float/2addr v1, p2
+-
+-    .line 884
+-    iget-object v2, p0, LSLGlassClockView;->weatherTempPaint:Landroid/graphics/Paint;
+-
+-    invoke-virtual {v2, p2}, Landroid/graphics/Paint;->setTextSize(F)V
+-
+-    .line 885
+-    iget-object v2, p0, LSLGlassClockView;->weatherDescPaint:Landroid/graphics/Paint;
+-
+-    invoke-virtual {v2, v1}, Landroid/graphics/Paint;->setTextSize(F)V
+-
+-    .line 887
+-    iget-object v2, p0, LSLGlassClockView;->weatherDesc:Ljava/lang/String;
+-
+-    invoke-virtual {v2}, Ljava/lang/String;->length()I
+-
+-    move-result v2
+-
+-    if-lez v2, :cond_0
+-
+-    const/4 v2, 0x1
+-
+-    goto :goto_0
+-
+-    :cond_0
+-    const/4 v2, 0x0
+-
+-    .line 888
+-    :goto_0
+-    invoke-virtual {p0}, LSLGlassClockView;->getContext()Landroid/content/Context;
+-
+-    move-result-object v3
+-
+-    const/high16 v4, 0x41000000    # 8.0f
+-
+-    invoke-static {v3, v4}, LSLGlassClockView;->dpf(Landroid/content/Context;F)F
+-
+-    move-result v3
+-
+-    int-to-float p3, p3
+-
+-    sub-float/2addr p3, v3
+-
+-    if-eqz v2, :cond_1
+-
+-    const v3, 0x3f9eb852    # 1.24f
+-
+-    mul-float/2addr v1, v3
+-
+-    sub-float v1, p3, v1
+-
+-    goto :goto_1
+-
+-    :cond_1
+-    move v1, p3
+-
+-    :goto_1
+-    const v3, 0x3f970a3d    # 1.18f
+-
+-    mul-float/2addr v3, p2
+-
+-    const v4, 0x3f3d70a4    # 0.74f
+-
+-    mul-float/2addr p2, v4
+-
+-    const v4, 0x3f6b851f    # 0.92f
+-
+-    mul-float/2addr v4, p2
+-
+-    sub-float v4, v1, v4
+-
+-    .line 896
+-    iget-object v5, p0, LSLGlassClockView;->cloudPath:Landroid/graphics/Path;
+-
+-    invoke-virtual {v5}, Landroid/graphics/Path;->reset()V
+-
+-    .line 897
+-    iget-object v5, p0, LSLGlassClockView;->cloudPath:Landroid/graphics/Path;
+-
+-    const v6, 0x3eae147b    # 0.34f
+-
+-    mul-float/2addr v6, v3
+-
+-    add-float/2addr v6, v0
+-
+-    const v7, 0x3f0f5c29    # 0.56f
+-
+-    mul-float/2addr v7, p2
+-
+-    add-float/2addr v7, v4
+-
+-    const v8, 0x3ec28f5c    # 0.38f
+-
+-    mul-float/2addr v8, p2
+-
+-    sget-object v9, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
+-
+-    invoke-virtual {v5, v6, v7, v8, v9}, Landroid/graphics/Path;->addCircle(FFFLandroid/graphics/Path$Direction;)V
+-
+-    .line 898
+-    iget-object v5, p0, LSLGlassClockView;->cloudPath:Landroid/graphics/Path;
+-
+-    const v6, 0x3f147ae1    # 0.58f
+-
+-    mul-float/2addr v6, v3
+-
+-    add-float/2addr v6, v0
+-
+-    const v7, 0x3ecccccd    # 0.4f
+-
+-    mul-float/2addr v7, p2
+-
+-    add-float/2addr v7, v4
+-
+-    const v8, 0x3ed70a3d    # 0.42f
+-
+-    mul-float/2addr v8, p2
+-
+-    sget-object v9, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
+-
+-    invoke-virtual {v5, v6, v7, v8, v9}, Landroid/graphics/Path;->addCircle(FFFLandroid/graphics/Path$Direction;)V
+-
+-    .line 899
+-    iget-object v5, p0, LSLGlassClockView;->cloudPath:Landroid/graphics/Path;
+-
+-    const v6, 0x3f47ae14    # 0.78f
+-
+-    mul-float/2addr v6, v3
+-
+-    add-float/2addr v6, v0
+-
+-    const v7, 0x3f1eb852    # 0.62f
+-
+-    mul-float/2addr v7, p2
+-
+-    add-float/2addr v7, v4
+-
+-    const v8, 0x3ea3d70a    # 0.32f
+-
+-    mul-float/2addr v8, p2
+-
+-    sget-object v9, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
+-
+-    invoke-virtual {v5, v6, v7, v8, v9}, Landroid/graphics/Path;->addCircle(FFFLandroid/graphics/Path$Direction;)V
+-
+-    .line 900
+-    iget-object v5, p0, LSLGlassClockView;->tmpRect:Landroid/graphics/RectF;
+-
+-    const v6, 0x3e75c28f    # 0.24f
+-
+-    mul-float/2addr v6, v3
+-
+-    add-float/2addr v6, v0
+-
+-    const v7, 0x3f0ccccd    # 0.55f
+-
+-    mul-float/2addr v7, p2
+-
+-    add-float/2addr v7, v4
+-
+-    const v8, 0x3f51eb85    # 0.82f
+-
+-    mul-float/2addr v8, v3
+-
+-    add-float/2addr v8, v0
+-
+-    const v9, 0x3f70a3d7    # 0.94f
+-
+-    mul-float/2addr v9, p2
+-
+-    add-float/2addr v4, v9
+-
+-    invoke-virtual {v5, v6, v7, v8, v4}, Landroid/graphics/RectF;->set(FFFF)V
+-
+-    .line 901
+-    iget-object v4, p0, LSLGlassClockView;->cloudPath:Landroid/graphics/Path;
+-
+-    iget-object v5, p0, LSLGlassClockView;->tmpRect:Landroid/graphics/RectF;
+-
+-    const v6, 0x3e3851ec    # 0.18f
+-
+-    mul-float/2addr p2, v6
+-
+-    sget-object v6, Landroid/graphics/Path$Direction;->CW:Landroid/graphics/Path$Direction;
+-
+-    invoke-virtual {v4, v5, p2, p2, v6}, Landroid/graphics/Path;->addRoundRect(Landroid/graphics/RectF;FFLandroid/graphics/Path$Direction;)V
+-
+-    .line 902
+-    iget-object p2, p0, LSLGlassClockView;->cloudPath:Landroid/graphics/Path;
+-
+-    iget-object v4, p0, LSLGlassClockView;->cloudPaint:Landroid/graphics/Paint;
+-
+-    invoke-virtual {p1, p2, v4}, Landroid/graphics/Canvas;->drawPath(Landroid/graphics/Path;Landroid/graphics/Paint;)V
+-
+-    .line 904
+-    iget-object p2, p0, LSLGlassClockView;->weatherTemp:Ljava/lang/String;
+-
+-    add-float/2addr v3, v0
+-
+-    invoke-virtual {p0}, LSLGlassClockView;->getContext()Landroid/content/Context;
+-
+-    move-result-object v4
+-
+-    const/high16 v5, 0x40a00000    # 5.0f
+-
+-    invoke-static {v4, v5}, LSLGlassClockView;->dpf(Landroid/content/Context;F)F
+-
+-    move-result v4
+-
+-    add-float/2addr v3, v4
+-
+-    iget-object v4, p0, LSLGlassClockView;->weatherTempPaint:Landroid/graphics/Paint;
+-
+-    invoke-virtual {p1, p2, v3, v1, v4}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
+-
+-    if-eqz v2, :cond_2
+-
+-    .line 906
+-    iget-object p2, p0, LSLGlassClockView;->weatherDesc:Ljava/lang/String;
+-
+-    iget-object v1, p0, LSLGlassClockView;->weatherDescPaint:Landroid/graphics/Paint;
+-
+-    invoke-virtual {p1, p2, v0, p3, v1}, Landroid/graphics/Canvas;->drawText(Ljava/lang/String;FFLandroid/graphics/Paint;)V
++    .locals 0
+ 
+-    :cond_2
+     return-void
+ .end method
+ 
+@@ -2235,15 +1965,11 @@
+ .end method
+ 
+ .method public static isShowWeather(Landroid/content/Context;)Z
+-    .locals 0
+-
+-    .line 320
+-    invoke-static {p0}, LSLGlassClockView;->initPrefs(Landroid/content/Context;)V
++    .locals 1
+ 
+-    .line 321
+-    sget-boolean p0, LSLGlassClockView;->sShowWeather:Z
++    const/4 v0, 0x0
+ 
+-    return p0
++    return v0
+ .end method
+ 
+ .method private static normalizeVisibleStyle(I)I
+@@ -2339,11 +2065,11 @@
+ 
+     sget-boolean v5, LSLGlassClockView;->sShowDate:Z
+ 
+-    sget-boolean v6, LSLGlassClockView;->sShowWeather:Z
++    const/4 v6, 0x0
+ 
+-    iget-object v7, p0, LSLGlassClockView;->weatherTemp:Ljava/lang/String;
++    const-string v7, ""
+ 
+-    iget-object v8, p0, LSLGlassClockView;->weatherDesc:Ljava/lang/String;
++    const-string v8, ""
+ 
+     invoke-virtual/range {v0 .. v8}, LClockThemes;->prepare(Landroid/view/View;Landroid/graphics/Paint;FLjava/lang/String;ZZLjava/lang/String;Ljava/lang/String;)V
+ 
+@@ -2642,46 +2368,7 @@
+ 
+     add-float/2addr v3, v5
+ 
+-    goto :goto_0
+-
+     :cond_3
+-    sget-boolean v5, LSLGlassClockView;->sShowWeather:Z
+-
+-    if-eqz v5, :cond_4
+-
+-    iget-boolean v5, v8, LSLGlassClockView;->hasRealWeather:Z
+-
+-    if-eqz v5, :cond_4
+-
+-    int-to-float v5, v1
+-
+-    invoke-virtual/range {p0 .. p0}, LSLGlassClockView;->getContext()Landroid/content/Context;
+-
+-    move-result-object v6
+-
+-    const/high16 v7, 0x43340000    # 180.0f
+-
+-    invoke-static {v6, v7}, LSLGlassClockView;->dpf(Landroid/content/Context;F)F
+-
+-    move-result v6
+-
+-    cmpl-float v5, v5, v6
+-
+-    if-ltz v5, :cond_4
+-
+-    .line 936
+-    invoke-virtual/range {p0 .. p0}, LSLGlassClockView;->getContext()Landroid/content/Context;
+-
+-    move-result-object v3
+-
+-    const/high16 v5, 0x42480000    # 50.0f
+-
+-    invoke-static {v3, v5}, LSLGlassClockView;->dpf(Landroid/content/Context;F)F
+-
+-    move-result v3
+-
+-    :cond_4
+-    :goto_0
+     int-to-float v1, v1
+ 
+     sub-float/2addr v1, v4
+@@ -3709,12 +3396,7 @@
+ 
+     sput-boolean v0, LSLGlassClockView;->sShowDate:Z
+ 
+-    const-string v0, "glass_clock_show_weather"
+-
+-    .line 251
+-    invoke-interface {p0, v0, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+-
+-    move-result v0
++    const/4 v0, 0x0
+ 
+     sput-boolean v0, LSLGlassClockView;->sShowWeather:Z
+ 
+@@ -4117,20 +3799,19 @@
+ .end method
+ 
+ .method public static setShowWeather(Landroid/content/Context;Z)V
+-    .locals 1
++    .locals 2
+ 
+-    .line 325
+-    sput-boolean p1, LSLGlassClockView;->sShowWeather:Z
++    const/4 v0, 0x0
+ 
+-    const/4 v0, 0x1
++    sput-boolean v0, LSLGlassClockView;->sShowWeather:Z
+ 
+-    .line 326
+-    sput-boolean v0, LSLGlassClockView;->sInited:Z
++    const/4 v1, 0x1
+ 
+-    const-string v0, "glass_clock_show_weather"
++    sput-boolean v1, LSLGlassClockView;->sInited:Z
+ 
+-    .line 327
+-    invoke-static {p0, v0, p1}, LSLGlassClockView;->putBool(Landroid/content/Context;Ljava/lang/String;Z)V
++    const-string v1, "glass_clock_show_weather"
++
++    invoke-static {p0, v1, v0}, LSLGlassClockView;->putBool(Landroid/content/Context;Ljava/lang/String;Z)V
+ 
+     return-void
+ .end method
+@@ -4954,7 +4635,7 @@
+ 
+     const/4 v3, 0x4
+ 
+-    if-ne v2, v3, :cond_e
++    if-ne v2, v3, :cond_f
+ 
+     iget-object v2, p0, LSLGlassClockView;->blossom:LClockThemes;
+ 
+@@ -4964,34 +4645,6 @@
+ 
+     invoke-virtual {v2, p1, v3}, LClockThemes;->drawCard(Landroid/graphics/Canvas;F)V
+ 
+-    goto :goto_2
+-
+-    :cond_e
+-    sget-boolean v2, LSLGlassClockView;->sShowWeather:Z
+-
+-    if-eqz v2, :cond_f
+-
+-    iget-boolean v2, p0, LSLGlassClockView;->hasRealWeather:Z
+-
+-    if-eqz v2, :cond_f
+-
+-    invoke-virtual {p0}, LSLGlassClockView;->getContext()Landroid/content/Context;
+-
+-    move-result-object v2
+-
+-    const/high16 v3, 0x43340000    # 180.0f
+-
+-    invoke-static {v2, v3}, LSLGlassClockView;->dpf(Landroid/content/Context;F)F
+-
+-    move-result v2
+-
+-    cmpl-float v2, v12, v2
+-
+-    if-ltz v2, :cond_f
+-
+-    .line 725
+-    invoke-direct {p0, p1, v0, v1}, LSLGlassClockView;->drawWeatherBlock(Landroid/graphics/Canvas;II)V
+-
+     :cond_f
+     :goto_2
+     return-void
+@@ -5047,9 +4700,6 @@
+     .line 531
+     invoke-direct {p0}, LSLGlassClockView;->updateTimeStrings()V
+ 
+-    .line 532
+-    invoke-static {p0}, LSLGlassClockHook;->pullWeatherIfAttached(LSLGlassClockView;)V
+-
+     .line 533
+     invoke-virtual {p0}, LSLGlassClockView;->invalidate()V
+ 
+@@ -5386,103 +5036,41 @@
+ .method public updateWeather(ZLjava/lang/String;Ljava/lang/String;)V
+     .locals 3
+ 
+-    const-string v0, ""
+-
+-    if-eqz p1, :cond_0
+-
+-    if-eqz p2, :cond_0
+-
+-    .line 516
+-    invoke-virtual {p2}, Ljava/lang/String;->length()I
++    const/4 v0, 0x0
+ 
+-    move-result v1
++    const-string v1, ""
+ 
+-    if-lez v1, :cond_0
++    iget-boolean v2, p0, LSLGlassClockView;->hasRealWeather:Z
+ 
+-    invoke-virtual {p2}, Ljava/lang/String;->trim()Ljava/lang/String;
++    if-nez v2, :cond_0
+ 
+-    move-result-object v1
++    iget-object v2, p0, LSLGlassClockView;->weatherTemp:Ljava/lang/String;
+ 
+-    const-string v2, "-"
++    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ 
+-    invoke-virtual {v2, v1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++    move-result v2
+ 
+-    move-result v1
++    if-eqz v2, :cond_0
+ 
+-    if-nez v1, :cond_0
++    iget-object v2, p0, LSLGlassClockView;->weatherDesc:Ljava/lang/String;
+ 
+-    invoke-virtual {p2}, Ljava/lang/String;->trim()Ljava/lang/String;
++    invoke-virtual {v1, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+ 
+-    move-result-object p2
++    move-result v2
+ 
+-    goto :goto_0
++    if-nez v2, :cond_1
+ 
+     :cond_0
+-    move-object p2, v0
+-
+-    :goto_0
+-    if-eqz p1, :cond_1
+-
+-    if-eqz p3, :cond_1
+-
+-    .line 517
+-    invoke-virtual {p3}, Ljava/lang/String;->trim()Ljava/lang/String;
+-
+-    move-result-object v0
+-
+-    .line 518
+-    :cond_1
+-    invoke-virtual {p2}, Ljava/lang/String;->length()I
+-
+-    move-result p1
+-
+-    if-lez p1, :cond_2
+-
+-    const/4 p1, 0x1
+-
+-    goto :goto_1
++    iput-boolean v0, p0, LSLGlassClockView;->hasRealWeather:Z
+ 
+-    :cond_2
+-    const/4 p1, 0x0
+-
+-    .line 519
+-    :goto_1
+-    iget-boolean p3, p0, LSLGlassClockView;->hasRealWeather:Z
+-
+-    if-ne p1, p3, :cond_3
+-
+-    iget-object p3, p0, LSLGlassClockView;->weatherTemp:Ljava/lang/String;
+-
+-    invoke-virtual {p2, p3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result p3
+-
+-    if-eqz p3, :cond_3
++    iput-object v1, p0, LSLGlassClockView;->weatherTemp:Ljava/lang/String;
+ 
+-    iget-object p3, p0, LSLGlassClockView;->weatherDesc:Ljava/lang/String;
++    iput-object v1, p0, LSLGlassClockView;->weatherDesc:Ljava/lang/String;
+ 
+-    invoke-virtual {v0, p3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result p3
+-
+-    if-nez p3, :cond_4
+-
+-    .line 520
+-    :cond_3
+-    iput-boolean p1, p0, LSLGlassClockView;->hasRealWeather:Z
+-
+-    .line 521
+-    iput-object p2, p0, LSLGlassClockView;->weatherTemp:Ljava/lang/String;
+-
+-    .line 522
+-    iput-object v0, p0, LSLGlassClockView;->weatherDesc:Ljava/lang/String;
+-
+-    .line 523
+     invoke-direct {p0}, LSLGlassClockView;->invalidateLayoutCache()V
+ 
+-    .line 524
+     invoke-virtual {p0}, LSLGlassClockView;->invalidate()V
+ 
+-    :cond_4
++    :cond_1
+     return-void
+ .end method
+--- a/smali_classes4/SLGlassClockHook.smali
++++ b/smali_classes4/SLGlassClockHook.smali
+@@ -217,9 +217,6 @@
+     .line 68
+     :cond_1
+     invoke-virtual {v0}, LSLGlassClockView;->refreshNow()V
+-
+-    .line 69
+-    invoke-static {p0, v0}, LSLGlassClockHook;->pullWeatherInto(Landroid/view/ViewGroup;LSLGlassClockView;)V
+     :try_end_0
+     .catchall {:try_start_0 .. :try_end_0} :catchall_0
+ 
+@@ -245,374 +242,13 @@
+ .end method
+ 
+ .method public static pullWeatherIfAttached(LSLGlassClockView;)V
+-    .locals 1
+-
+-    if-nez p0, :cond_0
++    .locals 0
+ 
+     return-void
+-
+-    .line 76
+-    :cond_0
+-    :try_start_0
+-    invoke-virtual {p0}, LSLGlassClockView;->getParent()Landroid/view/ViewParent;
+-
+-    move-result-object v0
+-
+-    instance-of v0, v0, Landroid/view/ViewGroup;
+-
+-    if-eqz v0, :cond_1
+-
+-    .line 77
+-    invoke-virtual {p0}, LSLGlassClockView;->getParent()Landroid/view/ViewParent;
+-
+-    move-result-object v0
+-
+-    check-cast v0, Landroid/view/ViewGroup;
+-
+-    invoke-static {v0, p0}, LSLGlassClockHook;->pullWeatherInto(Landroid/view/ViewGroup;LSLGlassClockView;)V
+-    :try_end_0
+-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+-
+-    :catchall_0
+-    :cond_1
+-    return-void
+ .end method
+ 
+ .method private static pullWeatherInto(Landroid/view/ViewGroup;LSLGlassClockView;)V
+-    .locals 8
+-
+-    const-string v0, "\u00b0"
+-
+-    .line 89
+-    :try_start_0
+-    invoke-static {p0}, LSLGlassClockHook;->ensureReflection(Landroid/view/ViewGroup;)V
+-
+-    .line 90
+-    sget-object v1, LSLGlassClockHook;->sGetVmMethod:Ljava/lang/reflect/Method;
+-
+-    if-nez v1, :cond_0
+-
+-    return-void
+-
+-    .line 91
+-    :cond_0
+-    sget-object v1, LSLGlassClockHook;->sGetVmMethod:Ljava/lang/reflect/Method;
+-
+-    const/4 v2, 0x0
+-
+-    new-array v3, v2, [Ljava/lang/Object;
+-
+-    invoke-virtual {v1, p0, v3}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    if-nez v1, :cond_1
+-
+-    return-void
+-
+-    .line 94
+-    :cond_1
+-    sget-object v3, LSLGlassClockHook;->sStateFlowField:Ljava/lang/reflect/Field;
+-
+-    if-nez v3, :cond_2
+-
+-    .line 95
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    move-result-object v3
+-
+-    const-string v4, "J"
+-
+-    invoke-virtual {v3, v4}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+-
+-    move-result-object v3
+-
+-    sput-object v3, LSLGlassClockHook;->sStateFlowField:Ljava/lang/reflect/Field;
+-
+-    .line 97
+-    :cond_2
+-    sget-object v3, LSLGlassClockHook;->sStateFlowField:Ljava/lang/reflect/Field;
+-
+-    invoke-virtual {v3, v1}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    if-nez v1, :cond_3
+-
+-    return-void
+-
+-    .line 100
+-    :cond_3
+-    sget-object v3, LSLGlassClockHook;->sGetValueMethod:Ljava/lang/reflect/Method;
+-
+-    if-nez v3, :cond_4
+-
+-    .line 101
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    move-result-object v3
+-
+-    const-string v4, "getValue"
+-
+-    new-array v5, v2, [Ljava/lang/Class;
+-
+-    invoke-virtual {v3, v4, v5}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
+-
+-    move-result-object v3
+-
+-    sput-object v3, LSLGlassClockHook;->sGetValueMethod:Ljava/lang/reflect/Method;
+-
+-    .line 103
+-    :cond_4
+-    sget-object v3, LSLGlassClockHook;->sGetValueMethod:Ljava/lang/reflect/Method;
+-
+-    new-array v4, v2, [Ljava/lang/Object;
+-
+-    invoke-virtual {v3, v1, v4}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    if-nez v1, :cond_5
+-
+-    return-void
+-
+-    .line 106
+-    :cond_5
+-    sget-object v3, LSLGlassClockHook;->sWeatherField:Ljava/lang/reflect/Field;
+-    :try_end_0
+-    .catchall {:try_start_0 .. :try_end_0} :catchall_1
+-
+-    const-string v4, "c"
+-
+-    if-nez v3, :cond_6
+-
+-    .line 107
+-    :try_start_1
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    move-result-object v3
+-
+-    invoke-virtual {v3, v4}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+-
+-    move-result-object v3
+-
+-    sput-object v3, LSLGlassClockHook;->sWeatherField:Ljava/lang/reflect/Field;
+-
+-    .line 109
+-    :cond_6
+-    sget-object v3, LSLGlassClockHook;->sWeatherField:Ljava/lang/reflect/Field;
+-
+-    invoke-virtual {v3, v1}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
+-
+-    move-result-object v1
+-
+-    if-nez v1, :cond_7
+-
+-    return-void
+-
+-    .line 112
+-    :cond_7
+-    sget-object v3, LSLGlassClockHook;->sTempField:Ljava/lang/reflect/Field;
+-
+-    if-nez v3, :cond_8
+-
+-    .line 113
+-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+-
+-    move-result-object v3
+-
+-    const-string v5, "a"
+-
+-    .line 114
+-    invoke-virtual {v3, v5}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+-
+-    move-result-object v5
+-
+-    sput-object v5, LSLGlassClockHook;->sTempField:Ljava/lang/reflect/Field;
+-
+-    .line 115
+-    invoke-virtual {v3, v4}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+-
+-    move-result-object v4
+-
+-    sput-object v4, LSLGlassClockHook;->sDescResField:Ljava/lang/reflect/Field;
+-
+-    const-string v4, "d"
+-
+-    .line 116
+-    invoke-virtual {v3, v4}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+-
+-    move-result-object v4
+-
+-    sput-object v4, LSLGlassClockHook;->sValidField:Ljava/lang/reflect/Field;
+-
+-    const-string v4, "f"
+-
+-    .line 117
+-    invoke-virtual {v3, v4}, Ljava/lang/Class;->getField(Ljava/lang/String;)Ljava/lang/reflect/Field;
+-
+-    move-result-object v3
+-
+-    sput-object v3, LSLGlassClockHook;->sUnitField:Ljava/lang/reflect/Field;
+-
+-    .line 120
+-    :cond_8
+-    sget-object v3, LSLGlassClockHook;->sValidField:Ljava/lang/reflect/Field;
+-
+-    invoke-virtual {v3, v1}, Ljava/lang/reflect/Field;->getBoolean(Ljava/lang/Object;)Z
+-
+-    move-result v3
+-
+-    .line 121
+-    sget-object v4, LSLGlassClockHook;->sTempField:Ljava/lang/reflect/Field;
+-
+-    invoke-virtual {v4, v1}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
+-
+-    move-result-object v4
+-
+-    check-cast v4, Ljava/lang/String;
+-
+-    .line 122
+-    sget-object v5, LSLGlassClockHook;->sUnitField:Ljava/lang/reflect/Field;
+-
+-    invoke-virtual {v5, v1}, Ljava/lang/reflect/Field;->get(Ljava/lang/Object;)Ljava/lang/Object;
+-
+-    move-result-object v5
+-
+-    check-cast v5, Ljava/lang/String;
+-
+-    .line 123
+-    sget-object v6, LSLGlassClockHook;->sDescResField:Ljava/lang/reflect/Field;
+-
+-    invoke-virtual {v6, v1}, Ljava/lang/reflect/Field;->getInt(Ljava/lang/Object;)I
+-
+-    move-result v1
+-    :try_end_1
+-    .catchall {:try_start_1 .. :try_end_1} :catchall_1
+-
+-    const-string v6, ""
+-
+-    if-eqz v3, :cond_d
+-
+-    if-eqz v4, :cond_d
+-
+-    .line 125
+-    :try_start_2
+-    invoke-virtual {v4}, Ljava/lang/String;->trim()Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    invoke-virtual {v3}, Ljava/lang/String;->length()I
+-
+-    move-result v3
+-
+-    if-eqz v3, :cond_d
+-
+-    const-string v3, "-"
+-
+-    invoke-virtual {v4}, Ljava/lang/String;->trim()Ljava/lang/String;
+-
+-    move-result-object v7
+-
+-    invoke-virtual {v3, v7}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+-
+-    move-result v3
+-
+-    if-eqz v3, :cond_9
+-
+-    goto :goto_1
+-
+-    .line 130
+-    :cond_9
+-    invoke-virtual {v4}, Ljava/lang/String;->trim()Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    .line 131
+-    invoke-virtual {v2, v0}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+-
+-    move-result v3
+-
+-    if-nez v3, :cond_b
+-
+-    if-eqz v5, :cond_a
+-
+-    .line 132
+-    invoke-virtual {v5}, Ljava/lang/String;->trim()Ljava/lang/String;
+-
+-    move-result-object v3
+-
+-    invoke-virtual {v3}, Ljava/lang/String;->length()I
+-
+-    move-result v3
+-
+-    if-lez v3, :cond_a
+-
+-    .line 133
+-    new-instance v0, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v0, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v5}, Ljava/lang/String;->trim()Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    invoke-virtual {v0, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v2
+-
+-    goto :goto_0
+-
+-    .line 135
+-    :cond_a
+-    new-instance v3, Ljava/lang/StringBuilder;
+-
+-    invoke-direct {v3, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+-
+-    invoke-virtual {v3, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+-
+-    invoke-virtual {v3}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+-
+-    move-result-object v2
+-    :try_end_2
+-    .catchall {:try_start_2 .. :try_end_2} :catchall_1
+-
+-    :cond_b
+-    :goto_0
+-    if-eqz v1, :cond_c
+-
+-    .line 142
+-    :try_start_3
+-    invoke-virtual {p0}, Landroid/view/ViewGroup;->getContext()Landroid/content/Context;
+-
+-    move-result-object p0
+-
+-    invoke-virtual {p0, v1}, Landroid/content/Context;->getString(I)Ljava/lang/String;
+-
+-    move-result-object v6
+-    :try_end_3
+-    .catchall {:try_start_3 .. :try_end_3} :catchall_0
+-
+-    :catchall_0
+-    :cond_c
+-    const/4 p0, 0x1
+-
+-    .line 145
+-    :try_start_4
+-    invoke-virtual {p1, p0, v2, v6}, LSLGlassClockView;->updateWeather(ZLjava/lang/String;Ljava/lang/String;)V
+-
+-    goto :goto_2
+-
+-    .line 126
+-    :cond_d
+-    :goto_1
+-    invoke-virtual {p1, v2, v6, v6}, LSLGlassClockView;->updateWeather(ZLjava/lang/String;Ljava/lang/String;)V
+-    :try_end_4
+-    .catchall {:try_start_4 .. :try_end_4} :catchall_1
++    .locals 0
+ 
+-    :catchall_1
+-    :goto_2
+     return-void
+ .end method
