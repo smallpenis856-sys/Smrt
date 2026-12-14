@@ -21,8 +21,7 @@ assert "iget-object v1, v9, LSLAgendaItem;->id:Ljava/lang/String;" in panel
 assert "iget-object v2, v9, LSLAgendaItem;->dateKey:Ljava/lang/String;" in panel
 assert "iget-object v2, v9, LSLInterviewItem;->id:Ljava/lang/String;" in panel
 assert "iget-object v3, v9, LSLInterviewItem;->dateKey:Ljava/lang/String;" in panel
-assert "refreshAgendaStatus()V" in panel
-assert "invoke-direct {p0}, LSLAgendaPanel;->renderList()V" in panel
+assert "access$10(LSLAgendaPanel;)V" in panel
 
 # Stored 24-hour values, prior saved values, interview labels and synced events all render as 12-hour AM/PM.
 assert panel.count("LSLAgendaTime;->format(Ljava/lang/String;)Ljava/lang/String;") >= 3
@@ -41,7 +40,7 @@ assert "SharedPreferences;->getInt(Ljava/lang/String;I)I" in status
 assert "SharedPreferences$Editor;->remove(Ljava/lang/String;)Landroid/content/SharedPreferences$Editor;" in status
 assert "if-ne v3, v4, :select_value" in click
 assert "setStatus(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;I)V" in click
-assert "refreshAgendaStatus()V" in click
+assert "invoke-static {v5}, LSLAgendaPanel;->access$10(LSLAgendaPanel;)V" in click
 assert '"✓ Yes"' in status and '"✕ No"' in status
 assert "0xe6047857" in status and "0xe6be123c" in status
 assert "-0xcb2c67" in status and "-0x48e7b" in status

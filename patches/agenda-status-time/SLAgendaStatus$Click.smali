@@ -32,6 +32,6 @@
   :select_value
     invoke-static {v0, v1, v2, v4}, LSLAgendaStatus;->setStatus(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;I)V
     iget-object v5, p0, LSLAgendaStatus$Click;->panel:LSLAgendaPanel;
-    invoke-virtual {v5}, LSLAgendaPanel;->refreshAgendaStatus()V
+    invoke-static {v5}, LSLAgendaPanel;->access$10(LSLAgendaPanel;)V
     return-void
 .end method
