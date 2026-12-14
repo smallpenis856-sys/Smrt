@@ -1,0 +1,159 @@
+--- a/smali_classes4/SLAgendaPanel.smali
++++ b/smali_classes4/SLAgendaPanel.smali
+@@ -1524 +1524 @@
+-    .locals 22
++    .locals 29
+@@ -1889,0 +1890,4 @@
++    invoke-static {v4}, LSLAgendaTime;->format(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v4
++
+@@ -2048,0 +2053,24 @@
++    iget-object v2, v9, LSLInterviewItem;->id:Ljava/lang/String;
++
++    iget-object v3, v9, LSLInterviewItem;->dateKey:Ljava/lang/String;
++
++    iget-object v4, v0, LSLAgendaPanel;->theme:LSLAgendaTheme;
++
++    iget-boolean v4, v4, LSLAgendaTheme;->isLight:Z
++
++    move-object/from16 v28, v2
++
++    move-object/from16 v26, v3
++
++    move/from16 v27, v4
++
++    move-object/from16 v22, v5
++
++    move-object/from16 v23, v1
++
++    move-object/from16 v24, v0
++
++    move-object/from16 v25, v28
++
++    invoke-static/range {v22 .. v27}, LSLAgendaStatus;->addControls(Landroid/content/Context;Landroid/widget/LinearLayout;LSLAgendaPanel;Ljava/lang/String;Ljava/lang/String;Z)V
++
+@@ -2315 +2343 @@
+-    .locals 19
++    .locals 26
+@@ -2607 +2635,12 @@
+-    .line 652
++    new-instance v15, Landroid/widget/LinearLayout;
++
++    invoke-direct {v15, v8}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
++
++    const/4 v1, 0x1
++
++    invoke-virtual {v15, v1}, Landroid/widget/LinearLayout;->setOrientation(I)V
++
++    const/16 v1, 0x11
++
++    invoke-virtual {v15, v1}, Landroid/widget/LinearLayout;->setGravity(I)V
++
+@@ -2710 +2749 @@
+-    invoke-virtual {v10, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++    invoke-virtual {v15, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+@@ -2737,0 +2777,4 @@
++    invoke-static {v2}, LSLAgendaTime;->format(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v2
++
+@@ -2772 +2815 @@
+-    invoke-virtual {v10, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++    invoke-virtual {v15, v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
+@@ -2776,0 +2820,30 @@
++    iget-object v1, v9, LSLAgendaItem;->id:Ljava/lang/String;
++
++    iget-object v2, v9, LSLAgendaItem;->dateKey:Ljava/lang/String;
++
++    iget-object v3, v0, LSLAgendaPanel;->theme:LSLAgendaTheme;
++
++    iget-boolean v4, v3, LSLAgendaTheme;->isLight:Z
++
++    move/from16 v25, v4
++
++    move-object/from16 v24, v2
++
++    move-object/from16 v23, v1
++
++    move-object/from16 v22, v0
++
++    move-object/from16 v21, v15
++
++    move-object/from16 v20, v8
++
++    invoke-static/range {v20 .. v25}, LSLAgendaStatus;->addControls(Landroid/content/Context;Landroid/widget/LinearLayout;LSLAgendaPanel;Ljava/lang/String;Ljava/lang/String;Z)V
++
++    new-instance v2, Landroid/widget/LinearLayout$LayoutParams;
++
++    const/4 v3, -0x2
++
++    invoke-direct {v2, v3, v3}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
++
++    invoke-virtual {v10, v15, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
++
+@@ -2785,0 +2859,7 @@
++
++.method public refreshAgendaStatus()V
++    .locals 0
++    invoke-direct {p0}, LSLAgendaPanel;->renderList()V
++    return-void
++.end method
++
+@@ -5261,0 +5342,4 @@
++
++    invoke-static {v4}, LSLAgendaTime;->format(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v4
+--- a/smali_classes4/SLAgendaPanel$34.smali
++++ b/smali_classes4/SLAgendaPanel$34.smali
+@@ -60 +60 @@
+-    const-string v1, ":"
++    invoke-static {p1}, LSLAgendaTime;->hour(Ljava/lang/String;)I
+@@ -62,7 +62 @@
+-    invoke-virtual {p1, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
+-
+-    move-result p1
+-
+-    const/16 v2, 0x9
+-
+-    if-eqz p1, :cond_0
++    move-result v2
+@@ -70,2 +63,0 @@
+-    .line 1649
+-    :try_start_0
+@@ -76,17 +68 @@
+-    invoke-virtual {p1, v1}, Ljava/lang/String;->split(Ljava/lang/String;)[Ljava/lang/String;
+-
+-    move-result-object p1
+-
+-    .line 1650
+-    aget-object v1, p1, v0
+-
+-    invoke-static {v1}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
+-
+-    move-result v2
+-
+-    const/4 v1, 0x1
+-
+-    .line 1651
+-    aget-object p1, p1, v1
+-
+-    invoke-static {p1}, Ljava/lang/Integer;->parseInt(Ljava/lang/String;)I
++    invoke-static {p1}, LSLAgendaTime;->minute(Ljava/lang/String;)I
+@@ -95,2 +70,0 @@
+-    :try_end_0
+-    .catchall {:try_start_0 .. :try_end_0} :catchall_0
+@@ -98,2 +71,0 @@
+-    :catchall_0
+-    :cond_0
+@@ -117 +89 @@
+-    const/4 v8, 0x1
++    const/4 v8, 0x0
+--- a/smali_classes4/SLAgendaPanel$34$1.smali
++++ b/smali_classes4/SLAgendaPanel$34$1.smali
+@@ -94,0 +95,4 @@
++    invoke-static {p3}, LSLAgendaTime;->format(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object p3
++
