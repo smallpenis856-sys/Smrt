@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parent
 store = (ROOT / "SLAgendaStore.smali").read_text()
 panel = (ROOT / "SLAgendaPanel.smali").read_text()
 click = (ROOT / "SLAgendaPanel$24.smali").read_text()
+observer = (ROOT / "SLAgendaPanel$39.smali").read_text()
 grid = (ROOT / "SLAgendaGrid.smali").read_text()
 apply_script = (ROOT / "apply.py").read_text()
 
@@ -25,13 +26,24 @@ accessor_store = panel[panel.index('.method static synthetic access$9('):panel.i
 assert 'iget-object p0, p0, LSLAgendaPanel;->store:LSLAgendaStore;' in accessor_store
 accessor_refresh = panel[panel.index('.method static synthetic access$10('):panel.index('.end method', panel.index('.method static synthetic access$10('))]
 assert 'invoke-direct {p0}, LSLAgendaPanel;->renderList()V' in accessor_refresh
-assert 'SLAgendaPanel$24.smali' in apply_script
+assert 'SLAgendaPanel$24.smali' in apply_script and 'SLAgendaPanel$39.smali' in apply_script
 permission_refresh = panel[panel.index('.method protected onWindowFocusChanged(Z)V'):panel.index('.end method', panel.index('.method protected onWindowFocusChanged(Z)V'))]
 permission_request = panel[panel.index('.method private requestCalendarPermission()V'):panel.index('.end method', panel.index('.method private requestCalendarPermission()V'))]
-assert 'pendingCalendarPermission:Z' in panel
-assert 'hasCalendarPermission()Z' in permission_refresh
-assert 'invoke-direct {p0}, LSLAgendaPanel;->renderList()V' in permission_refresh
-assert 'iput-boolean v2, p0, LSLAgendaPanel;->pendingCalendarPermission:Z' in permission_request
+attached = panel[panel.index('.method protected onAttachedToWindow()V'):panel.index('.end method', panel.index('.method protected onAttachedToWindow()V'))]
+detached = panel[panel.index('.method protected onDetachedFromWindow()V'):panel.index('.end method', panel.index('.method protected onDetachedFromWindow()V'))]
+register_observer = panel[panel.index('.method private registerCalendarObserver()V'):panel.index('.end method', panel.index('.method private registerCalendarObserver()V'))]
+unregister_observer = panel[panel.index('.method private unregisterCalendarObserver()V'):panel.index('.end method', panel.index('.method private unregisterCalendarObserver()V'))]
+assert 'pendingCalendarPermission:Z' not in panel
+assert 'hasCalendarPermission()Z' in register_observer
+assert 'CalendarContract;->CONTENT_URI' in register_observer
+assert 'registerContentObserver' in register_observer
+assert 'unregisterContentObserver' in unregister_observer
+assert 'registerCalendarObserver()V' in attached and 'renderList()V' in attached
+assert 'unregisterCalendarObserver()V' in detached
+assert 'registerCalendarObserver()V' in permission_refresh and 'renderList()V' in permission_refresh
+assert 'android.permission.READ_CALENDAR' in permission_request
+assert '->onChange(Z)V' in observer and 'access$10(LSLAgendaPanel;)V' in observer
+assert render.index('buildUtilityFooter(Landroid/content/Context;)Landroid/view/View;') < render.index('LSLAgendaGrid;->build(')
 seed = store[store.index('.method private seedIfFirstLaunch()V'):store.index('.end method', store.index('.method private seedIfFirstLaunch()V'))]
 cleanup = store[store.index('.method private removeDemoTodoItems()V'):store.index('.end method', store.index('.method private removeDemoTodoItems()V'))]
 load_items = store[store.index('.method public loadUserItems()Ljava/util/List;'):store.index('.end method', store.index('.method public loadUserItems()Ljava/util/List;'))]
@@ -54,8 +66,11 @@ header = grid[grid.index('.method private static makeHeaderCell('):grid.index('.
 block = grid[grid.index('.method private static makeBlock('):grid.index('.end method', grid.index('.method private static makeBlock('))]
 stack = grid[grid.index('.method private static addStackedBlock('):grid.index('.end method', grid.index('.method private static addStackedBlock('))]
 assert '0x40c00000    # 6.0f' in header
-assert '0x41300000    # 11.0f' in header and '0x41500000    # 13.0f' in header
-assert '0x40400000    # 3.0f' in block
-assert '0x41300000    # 11.0f' in block and '0x41400000    # 12.0f' in block
-assert '0x3fc00000    # 1.5f' in stack
-print("Calendar permission refresh, Monday-Friday grid, demo cleanup, and progress-ring checks passed.")
+assert '0x41400000    # 12.0f' in header and '0x41700000    # 15.0f' in header
+assert '0x40a00000    # 5.0f' in block and '0x42300000    # 44.0f' in block
+assert '0x41400000    # 12.0f' in block and '0x41500000    # 13.0f' in block
+assert '0x40200000    # 2.5f' in stack
+assert '0x42800000    # 64.0f' in grid and '0x435c0000    # 220.0f' in grid
+query = store[store.index('.method private queryCalendarEvents('):store.index('.end method', store.index('.method private queryCalendarEvents('))]
+assert 'Calendar;->add(II)V' in query and 'const-wide/32 v4, 0x5265c00' not in query
+print("Static patch assertions passed: Calendar provider query/observer hooks, larger Monday-Friday grid, demo cleanup, and progress-ring removal. This is not an Android runtime sync test.")

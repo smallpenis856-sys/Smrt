@@ -482,17 +482,29 @@
     invoke-virtual {v1, v2, v3}, Ljava/util/Calendar;->set(II)V
 
     .line 297
-    invoke-virtual {v1}, Ljava/util/Calendar;->getTimeInMillis()J
+    invoke-virtual {v1}, Ljava/util/Calendar;->clone()Ljava/lang/Object;
 
-    move-result-wide v1
+    move-result-object v4
 
-    const-wide/32 v4, 0x5265c00
+    check-cast v4, Ljava/util/Calendar;
 
-    add-long/2addr v4, v1
+    const/4 v5, 0x6
+
+    const/4 v6, 0x1
+
+    invoke-virtual {v4, v5, v6}, Ljava/util/Calendar;->add(II)V
+
+    invoke-virtual {v4}, Ljava/util/Calendar;->getTimeInMillis()J
+
+    move-result-wide v4
 
     const-wide/16 v6, 0x1
 
     sub-long/2addr v4, v6
+
+    invoke-virtual {v1}, Ljava/util/Calendar;->getTimeInMillis()J
+
+    move-result-wide v1
 
     .line 300
     sget-object v6, Landroid/provider/CalendarContract$Instances;->CONTENT_URI:Landroid/net/Uri;

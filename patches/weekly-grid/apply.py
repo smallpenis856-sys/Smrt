@@ -9,6 +9,7 @@ FILES = (
     "SLAgendaItem.smali",
     "SLAgendaPanel.smali",
     "SLAgendaPanel$24.smali",
+    "SLAgendaPanel$39.smali",
     "SLAgendaStore.smali",
 )
 

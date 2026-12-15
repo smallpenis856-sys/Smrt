@@ -38,7 +38,9 @@
 
 .field private monthDayView:Landroid/widget/TextView;
 
-.field private pendingCalendarPermission:Z
+.field private calendarObserver:Landroid/database/ContentObserver;
+
+.field private calendarObserverRegistered:Z
 
 .field private redDotView:LSLAgendaViews$RedDotView;
 
@@ -3565,7 +3567,7 @@
     .line 1306
     iget-object v1, p0, LSLAgendaPanel;->theme:LSLAgendaTheme;
 
-    iget v1, v1, LSLAgendaTheme;->textMuted:I
+    iget v1, v1, LSLAgendaTheme;->accentCoral:I
 
     iget-object v3, p0, LSLAgendaPanel;->store:LSLAgendaStore;
     invoke-virtual {v3}, LSLAgendaStore;->hasCalendarPermission()Z
@@ -3991,7 +3993,7 @@
 
     const/4 p2, 0x2
 
-    const/high16 v1, 0x41480000    # 12.5f
+    const/high16 v1, 0x41680000    # 14.5f
 
     .line 1318
     invoke-virtual {v0, p2, v1}, Landroid/widget/TextView;->setTextSize(IF)V
@@ -4006,7 +4008,7 @@
     .line 1320
     invoke-virtual {v0, p3}, Landroid/widget/TextView;->setTextColor(I)V
 
-    const/high16 p2, 0x40c00000    # 6.0f
+    const/high16 p2, 0x41200000    # 10.0f
 
     .line 1321
     invoke-static {p1, p2}, LSLAgendaViews;->dp(Landroid/content/Context;F)I
@@ -7631,6 +7633,11 @@
     invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
     :prayer_done
+    iget-object v1, p0, LSLAgendaPanel;->listContainer:Landroid/widget/LinearLayout;
+    invoke-direct {p0, v0}, LSLAgendaPanel;->buildUtilityFooter(Landroid/content/Context;)Landroid/view/View;
+    move-result-object v2
+    invoke-virtual {v1, v2}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
+
     iget-object v2, p0, LSLAgendaPanel;->store:LSLAgendaStore;
     iget-object v3, p0, LSLAgendaPanel;->theme:LSLAgendaTheme;
     iget-object v4, p0, LSLAgendaPanel;->selectedDate:Ljava/util/Calendar;
@@ -7662,11 +7669,6 @@
     invoke-direct {p0, v0}, LSLAgendaPanel;->renderExpensesSection(Landroid/content/Context;)V
 
     :expenses_done
-    iget-object v1, p0, LSLAgendaPanel;->listContainer:Landroid/widget/LinearLayout;
-    invoke-direct {p0, v0}, LSLAgendaPanel;->buildUtilityFooter(Landroid/content/Context;)Landroid/view/View;
-    move-result-object v0
-    invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
-
     return-void
 .end method
 
@@ -7683,25 +7685,111 @@
     return-void
 .end method
 
+.method protected onAttachedToWindow()V
+    .locals 0
+
+    invoke-super {p0}, Landroid/widget/RelativeLayout;->onAttachedToWindow()V
+    invoke-direct {p0}, LSLAgendaPanel;->registerCalendarObserver()V
+    invoke-direct {p0}, LSLAgendaPanel;->renderList()V
+
+    return-void
+.end method
+
+.method protected onDetachedFromWindow()V
+    .locals 0
+
+    invoke-super {p0}, Landroid/widget/RelativeLayout;->onDetachedFromWindow()V
+    invoke-direct {p0}, LSLAgendaPanel;->unregisterCalendarObserver()V
+
+    return-void
+.end method
+
 .method protected onWindowFocusChanged(Z)V
-    .locals 1
+    .locals 0
 
     invoke-super {p0, p1}, Landroid/widget/RelativeLayout;->onWindowFocusChanged(Z)V
     if-eqz p1, :calendar_focus_done
 
-    iget-boolean v0, p0, LSLAgendaPanel;->pendingCalendarPermission:Z
-    if-eqz v0, :calendar_focus_done
-    const/4 v0, 0x0
-    iput-boolean v0, p0, LSLAgendaPanel;->pendingCalendarPermission:Z
+    invoke-direct {p0}, LSLAgendaPanel;->registerCalendarObserver()V
+    invoke-direct {p0}, LSLAgendaPanel;->renderList()V
+
+    :calendar_focus_done
+    return-void
+.end method
+
+.method private registerCalendarObserver()V
+    .locals 4
+
+    iget-boolean v0, p0, LSLAgendaPanel;->calendarObserverRegistered:Z
+    if-nez v0, :calendar_observer_done
 
     iget-object v0, p0, LSLAgendaPanel;->store:LSLAgendaStore;
     invoke-virtual {v0}, LSLAgendaStore;->hasCalendarPermission()Z
     move-result v0
-    if-eqz v0, :calendar_focus_done
+    if-eqz v0, :calendar_observer_done
 
-    invoke-direct {p0}, LSLAgendaPanel;->renderList()V
+    iget-object v0, p0, LSLAgendaPanel;->calendarObserver:Landroid/database/ContentObserver;
+    if-nez v0, :calendar_observer_ready
 
-    :calendar_focus_done
+    new-instance v0, Landroid/os/Handler;
+    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+    move-result-object v1
+    invoke-direct {v0, v1}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+
+    new-instance v1, LSLAgendaPanel$39;
+    invoke-direct {v1, p0, v0}, LSLAgendaPanel$39;-><init>(LSLAgendaPanel;Landroid/os/Handler;)V
+    iput-object v1, p0, LSLAgendaPanel;->calendarObserver:Landroid/database/ContentObserver;
+
+    :calendar_observer_ready
+    :try_start_calendar_observer
+    invoke-virtual {p0}, LSLAgendaPanel;->getContext()Landroid/content/Context;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v0
+    sget-object v1, Landroid/provider/CalendarContract;->CONTENT_URI:Landroid/net/Uri;
+    const/4 v2, 0x1
+    iget-object v3, p0, LSLAgendaPanel;->calendarObserver:Landroid/database/ContentObserver;
+    invoke-virtual {v0, v1, v2, v3}, Landroid/content/ContentResolver;->registerContentObserver(Landroid/net/Uri;ZLandroid/database/ContentObserver;)V
+    const/4 v0, 0x1
+    iput-boolean v0, p0, LSLAgendaPanel;->calendarObserverRegistered:Z
+    :try_end_calendar_observer
+    .catchall {:try_start_calendar_observer .. :try_end_calendar_observer} :calendar_observer_failed
+    goto :calendar_observer_done
+
+    :calendar_observer_failed
+    move-exception v0
+    const/4 v0, 0x0
+    iput-boolean v0, p0, LSLAgendaPanel;->calendarObserverRegistered:Z
+
+    :calendar_observer_done
+    return-void
+.end method
+
+.method private unregisterCalendarObserver()V
+    .locals 2
+
+    iget-boolean v0, p0, LSLAgendaPanel;->calendarObserverRegistered:Z
+    if-eqz v0, :calendar_observer_unregistered
+
+    :try_start_calendar_unobserve
+    invoke-virtual {p0}, LSLAgendaPanel;->getContext()Landroid/content/Context;
+    move-result-object v0
+    invoke-virtual {v0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
+    move-result-object v0
+    iget-object v1, p0, LSLAgendaPanel;->calendarObserver:Landroid/database/ContentObserver;
+    invoke-virtual {v0, v1}, Landroid/content/ContentResolver;->unregisterContentObserver(Landroid/database/ContentObserver;)V
+    :try_end_calendar_unobserve
+    .catchall {:try_start_calendar_unobserve .. :try_end_calendar_unobserve} :calendar_unobserve_failed
+    goto :calendar_observer_unregistered
+
+    :calendar_unobserve_failed
+    move-exception v0
+    const/4 v0, 0x0
+    iput-boolean v0, p0, LSLAgendaPanel;->calendarObserverRegistered:Z
+
+    :calendar_observer_unregistered
+    const/4 v0, 0x0
+    iput-boolean v0, p0, LSLAgendaPanel;->calendarObserverRegistered:Z
     return-void
 .end method
 
@@ -7716,9 +7804,6 @@
     if-eqz v0, :cond_0
 
     :try_start_0
-    const/4 v2, 0x1
-    iput-boolean v2, p0, LSLAgendaPanel;->pendingCalendarPermission:Z
-
     const-string v1, "android.permission.READ_CALENDAR"
 
     .line 1529

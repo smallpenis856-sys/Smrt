@@ -199,6 +199,10 @@
     invoke-direct {v13, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
     const/4 v14, 0x1
     invoke-virtual {v13, v14}, Landroid/widget/LinearLayout;->setOrientation(I)V
+    const/high16 v14, 0x435c0000    # 220.0f
+    invoke-static {v0, v14}, LSLAgendaViews;->dp(Landroid/content/Context;F)I
+    move-result v14
+    invoke-virtual {v13, v14}, Landroid/view/View;->setMinimumHeight(I)V
     const/4 v11, 0x0
 
     :column_events
@@ -350,6 +354,10 @@
     invoke-static {v0, v7}, LSLAgendaViews;->dp(Landroid/content/Context;F)I
     move-result v9
     invoke-virtual {v5, v8, v9, v8, v9}, Landroid/widget/LinearLayout;->setPadding(IIII)V
+    const/high16 v7, 0x42800000    # 64.0f
+    invoke-static {v0, v7}, LSLAgendaViews;->dp(Landroid/content/Context;F)I
+    move-result v7
+    invoke-virtual {v5, v7}, Landroid/view/View;->setMinimumHeight(I)V
 
     invoke-static {v3}, LSLAgendaStore;->dateKey(Ljava/util/Calendar;)Ljava/lang/String;
     move-result-object v10
@@ -384,7 +392,7 @@
     invoke-direct {v8, v0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
     invoke-virtual {v8, v7}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
     const/4 v9, 0x2
-    const/high16 v10, 0x41300000    # 11.0f
+    const/high16 v10, 0x41400000    # 12.0f
     invoke-virtual {v8, v9, v10}, Landroid/widget/TextView;->setTextSize(IF)V
     iget-object v10, v2, LSLAgendaTheme;->fontMedium:Landroid/graphics/Typeface;
     invoke-virtual {v8, v10}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
@@ -405,7 +413,7 @@
     move-result-object v10
     invoke-virtual {v8, v10}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
     const/4 v9, 0x2
-    const/high16 v10, 0x41500000    # 13.0f
+    const/high16 v10, 0x41700000    # 15.0f
     invoke-virtual {v8, v9, v10}, Landroid/widget/TextView;->setTextSize(IF)V
     const/4 v10, 0x0
     invoke-virtual {v8, v10}, Landroid/widget/TextView;->setIncludeFontPadding(Z)V
@@ -476,10 +484,14 @@
     invoke-direct {v11, v0}, Landroid/widget/LinearLayout;-><init>(Landroid/content/Context;)V
     const/4 v12, 0x1
     invoke-virtual {v11, v12}, Landroid/widget/LinearLayout;->setOrientation(I)V
-    const/high16 v12, 0x40400000    # 3.0f
+    const/high16 v12, 0x40a00000    # 5.0f
     invoke-static {v0, v12}, LSLAgendaViews;->dp(Landroid/content/Context;F)I
     move-result v12
     invoke-virtual {v11, v12, v12, v12, v12}, Landroid/widget/LinearLayout;->setPadding(IIII)V
+    const/high16 v12, 0x42300000    # 44.0f
+    invoke-static {v0, v12}, LSLAgendaViews;->dp(Landroid/content/Context;F)I
+    move-result v12
+    invoke-virtual {v11, v12}, Landroid/view/View;->setMinimumHeight(I)V
     const/4 v13, 0x0
     const/4 v14, 0x0
     const/high16 v15, 0x40a00000    # 5.0f
@@ -509,7 +521,7 @@
     invoke-direct {v15, v0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
     invoke-virtual {v15, v14}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
     const/4 v13, 0x2
-    const/high16 v14, 0x41300000    # 11.0f
+    const/high16 v14, 0x41400000    # 12.0f
     invoke-virtual {v15, v13, v14}, Landroid/widget/TextView;->setTextSize(IF)V
     iget-object v14, v3, LSLAgendaTheme;->fontMedium:Landroid/graphics/Typeface;
     invoke-virtual {v15, v14}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
@@ -565,7 +577,7 @@
     invoke-direct {v15, v0}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
     invoke-virtual {v15, v7}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
     const/4 v13, 0x2
-    const/high16 v14, 0x41400000    # 12.0f
+    const/high16 v14, 0x41500000    # 13.0f
     invoke-virtual {v15, v13, v14}, Landroid/widget/TextView;->setTextSize(IF)V
     iget-object v14, v3, LSLAgendaTheme;->fontSemiBold:Landroid/graphics/Typeface;
     invoke-virtual {v15, v14}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
@@ -626,7 +638,7 @@
     const/4 v4, -0x1
     const/4 v5, -0x2
     invoke-direct {v3, v4, v5}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-    const/high16 v4, 0x3fc00000    # 1.5f
+    const/high16 v4, 0x40200000    # 2.5f
     invoke-static {v0, v4}, LSLAgendaViews;->dp(Landroid/content/Context;F)I
     move-result v4
     invoke-virtual {v3, v4, v4, v4, v4}, Landroid/widget/LinearLayout$LayoutParams;->setMargins(IIII)V
