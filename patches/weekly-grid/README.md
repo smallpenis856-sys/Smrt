@@ -21,6 +21,10 @@ java -Xmx2g -jar apktool.jar b /tmp/weekly-grid -o /tmp/weekly-grid-unsigned.apk
 
 The source APK is left untouched. The replacement files are for `smali_classes4`.
 
+## Signed fresh-install build
+
+`SmartLauncher-SearchPolish-660325-weekly-grid-fresh-signed.apk` is signed with a newly generated, unofficial key. It is intended for a clean/fresh install only; Android will reject it as an update over the official Smart Launcher because its signing certificate differs. Uninstalling the official app can erase its data and settings. The matching password-protected keystore is provided separately and is deliberately not committed to GitHub; keep it secure if you want future builds signed with this same key.
+
 ## Verification status
 
-The patched tree assembled with Apktool 2.9.3. All four DEX files parsed with Androguard, and the APK ZIP integrity check passed. This is static/build verification only: no Android runtime, visual, or device/install test was available. The generated APK is unsigned. The original signing key was not available, so this cannot be installed as an update to a signed installation; sign with the authorized key before install or release.
+The patched tree assembled with Apktool 2.9.3. All four DEX files parsed with Androguard, APK ZIP integrity passed, and `apksigner` verified the fresh-install APK with v2 and v3 signatures. This is static/build verification only: no Android runtime, visual, or device/install test was available. The original official signing key was not available.
