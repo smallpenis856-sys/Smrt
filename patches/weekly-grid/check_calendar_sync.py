@@ -26,6 +26,22 @@ assert 'iget-object p0, p0, LSLAgendaPanel;->store:LSLAgendaStore;' in accessor_
 accessor_refresh = panel[panel.index('.method static synthetic access$10('):panel.index('.end method', panel.index('.method static synthetic access$10('))]
 assert 'invoke-direct {p0}, LSLAgendaPanel;->renderList()V' in accessor_refresh
 assert 'SLAgendaPanel$24.smali' in apply_script
+permission_refresh = panel[panel.index('.method protected onWindowFocusChanged(Z)V'):panel.index('.end method', panel.index('.method protected onWindowFocusChanged(Z)V'))]
+permission_request = panel[panel.index('.method private requestCalendarPermission()V'):panel.index('.end method', panel.index('.method private requestCalendarPermission()V'))]
+assert 'pendingCalendarPermission:Z' in panel
+assert 'hasCalendarPermission()Z' in permission_refresh
+assert 'invoke-direct {p0}, LSLAgendaPanel;->renderList()V' in permission_refresh
+assert 'iput-boolean v2, p0, LSLAgendaPanel;->pendingCalendarPermission:Z' in permission_request
+seed = store[store.index('.method private seedIfFirstLaunch()V'):store.index('.end method', store.index('.method private seedIfFirstLaunch()V'))]
+cleanup = store[store.index('.method private removeDemoTodoItems()V'):store.index('.end method', store.index('.method private removeDemoTodoItems()V'))]
+load_items = store[store.index('.method public loadUserItems()Ljava/util/List;'):store.index('.end method', store.index('.method public loadUserItems()Ljava/util/List;'))]
+assert 'new-instance v11, LSLAgendaItem;' not in seed
+assert 'Wake up' not in store and 'Finish assignment' not in store and 'Make pasta' not in store
+assert 'todo_demo_items_removed_v1' in cleanup
+assert 'loadUserItems()Ljava/util/List;' in cleanup and 'saveUserItems(Ljava/util/List;)V' in cleanup
+assert 'invoke-direct {p0}, LSLAgendaStore;->removeDemoTodoItems()V' in store
+assert 'invoke-virtual {v7, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z' in load_items
+assert 'seed_' in load_items
 assert all(f'"{day}"' in grid for day in ('Mon', 'Tue', 'Wed', 'Thu', 'Fri'))
 assert '"Sat"' not in grid and '"Sun"' not in grid
 assert ':collect_days\n    const/4 v15, 0x5' in grid
@@ -42,4 +58,4 @@ assert '0x41300000    # 11.0f' in header and '0x41500000    # 13.0f' in header
 assert '0x40400000    # 3.0f' in block
 assert '0x41300000    # 11.0f' in block and '0x41400000    # 12.0f' in block
 assert '0x3fc00000    # 1.5f' in stack
-print("Calendar access, Monday-Friday grid, progress-ring removal, and larger grid checks passed.")
+print("Calendar permission refresh, Monday-Friday grid, demo cleanup, and progress-ring checks passed.")

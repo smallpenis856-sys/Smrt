@@ -38,6 +38,8 @@
 
 .field private monthDayView:Landroid/widget/TextView;
 
+.field private pendingCalendarPermission:Z
+
 .field private redDotView:LSLAgendaViews$RedDotView;
 
 .field private rootColumn:Landroid/widget/LinearLayout;
@@ -7681,6 +7683,28 @@
     return-void
 .end method
 
+.method protected onWindowFocusChanged(Z)V
+    .locals 1
+
+    invoke-super {p0, p1}, Landroid/widget/RelativeLayout;->onWindowFocusChanged(Z)V
+    if-eqz p1, :calendar_focus_done
+
+    iget-boolean v0, p0, LSLAgendaPanel;->pendingCalendarPermission:Z
+    if-eqz v0, :calendar_focus_done
+    const/4 v0, 0x0
+    iput-boolean v0, p0, LSLAgendaPanel;->pendingCalendarPermission:Z
+
+    iget-object v0, p0, LSLAgendaPanel;->store:LSLAgendaStore;
+    invoke-virtual {v0}, LSLAgendaStore;->hasCalendarPermission()Z
+    move-result v0
+    if-eqz v0, :calendar_focus_done
+
+    invoke-direct {p0}, LSLAgendaPanel;->renderList()V
+
+    :calendar_focus_done
+    return-void
+.end method
+
 .method private requestCalendarPermission()V
     .locals 3
 
@@ -7692,6 +7716,9 @@
     if-eqz v0, :cond_0
 
     :try_start_0
+    const/4 v2, 0x1
+    iput-boolean v2, p0, LSLAgendaPanel;->pendingCalendarPermission:Z
+
     const-string v1, "android.permission.READ_CALENDAR"
 
     .line 1529

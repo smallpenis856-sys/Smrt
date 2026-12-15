@@ -131,6 +131,7 @@
     .line 75
     :cond_0
     invoke-direct {p0}, LSLAgendaStore;->seedIfFirstLaunch()V
+    invoke-direct {p0}, LSLAgendaStore;->removeDemoTodoItems()V
 
     .line 76
     invoke-direct {p0}, LSLAgendaStore;->seedTemplatesIfEmpty()V
@@ -819,152 +820,49 @@
 .end method
 
 .method private seedIfFirstLaunch()V
-    .locals 18
+    .locals 3
 
-    move-object/from16 v0, p0
+    iget-object v0, p0, LSLAgendaStore;->prefs:Landroid/content/SharedPreferences;
+    const-string v1, "seeded_v1"
+    const/4 v2, 0x0
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+    move-result v2
+    if-nez v2, :seed_flag_done
 
-    .line 109
-    iget-object v1, v0, LSLAgendaStore;->prefs:Landroid/content/SharedPreferences;
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    const/4 v2, 0x1
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    const-string v2, "seeded_v1"
-
-    const/4 v3, 0x0
-
-    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
-
-    move-result v1
-
-    if-eqz v1, :cond_0
-
+    :seed_flag_done
     return-void
+.end method
 
-    .line 110
-    :cond_0
-    invoke-static {}, Ljava/util/Calendar;->getInstance()Ljava/util/Calendar;
+.method private removeDemoTodoItems()V
+    .locals 3
 
-    move-result-object v1
+    iget-object v0, p0, LSLAgendaStore;->prefs:Landroid/content/SharedPreferences;
+    const-string v1, "todo_demo_items_removed_v1"
+    const/4 v2, 0x0
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getBoolean(Ljava/lang/String;Z)Z
+    move-result v2
+    if-nez v2, :demo_cleanup_done
 
-    .line 111
-    invoke-static {v1}, LSLAgendaStore;->dateKey(Ljava/util/Calendar;)Ljava/lang/String;
+    invoke-virtual {p0}, LSLAgendaStore;->loadUserItems()Ljava/util/List;
+    move-result-object v2
+    invoke-virtual {p0, v2}, LSLAgendaStore;->saveUserItems(Ljava/util/List;)V
 
-    move-result-object v6
+    iget-object v0, p0, LSLAgendaStore;->prefs:Landroid/content/SharedPreferences;
+    invoke-interface {v0}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    const/4 v2, 0x1
+    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/content/SharedPreferences$Editor;->apply()V
 
-    .line 113
-    invoke-virtual {v1}, Ljava/util/Calendar;->clone()Ljava/lang/Object;
-
-    move-result-object v3
-
-    check-cast v3, Ljava/util/Calendar;
-
-    const/4 v4, -0x1
-
-    const/4 v5, 0x6
-
-    .line 114
-    invoke-virtual {v3, v5, v4}, Ljava/util/Calendar;->add(II)V
-
-    .line 115
-    invoke-static {v3}, LSLAgendaStore;->dateKey(Ljava/util/Calendar;)Ljava/lang/String;
-
-    move-result-object v10
-
-    .line 117
-    invoke-virtual {v1}, Ljava/util/Calendar;->clone()Ljava/lang/Object;
-
-    move-result-object v1
-
-    check-cast v1, Ljava/util/Calendar;
-
-    const/4 v3, -0x7
-
-    .line 118
-    invoke-virtual {v1, v5, v3}, Ljava/util/Calendar;->add(II)V
-
-    .line 119
-    invoke-static {v1}, LSLAgendaStore;->dateKey(Ljava/util/Calendar;)Ljava/lang/String;
-
-    move-result-object v14
-
-    .line 121
-    new-instance v1, Ljava/util/ArrayList;
-
-    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
-
-    .line 122
-    new-instance v11, LSLAgendaItem;
-
-    const/4 v8, 0x0
-
-    const/4 v9, 0x0
-
-    const-string v4, "seed_1"
-
-    const-string v5, "Wake up"
-
-    const-string v7, "09:00"
-
-    move-object v3, v11
-
-    invoke-direct/range {v3 .. v9}, LSLAgendaItem;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IZ)V
-
-    invoke-interface {v1, v11}, Ljava/util/List;->add(Ljava/lang/Object;)Z
-
-    .line 123
-    new-instance v3, LSLAgendaItem;
-
-    const/4 v12, 0x2
-
-    const/4 v13, 0x0
-
-    const-string v8, "seed_2"
-
-    const-string v9, "Finish assignment"
-
-    const-string v11, ""
-
-    move-object v7, v3
-
-    invoke-direct/range {v7 .. v13}, LSLAgendaItem;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IZ)V
-
-    invoke-interface {v1, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
-
-    .line 124
-    new-instance v3, LSLAgendaItem;
-
-    const/16 v16, 0x2
-
-    const/16 v17, 0x0
-
-    const-string v12, "seed_3"
-
-    const-string v13, "Make pasta"
-
-    const-string v15, ""
-
-    move-object v11, v3
-
-    invoke-direct/range {v11 .. v17}, LSLAgendaItem;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;IZ)V
-
-    invoke-interface {v1, v3}, Ljava/util/List;->add(Ljava/lang/Object;)Z
-
-    .line 126
-    invoke-virtual {v0, v1}, LSLAgendaStore;->saveUserItems(Ljava/util/List;)V
-
-    .line 127
-    iget-object v1, v0, LSLAgendaStore;->prefs:Landroid/content/SharedPreferences;
-
-    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v1
-
-    const/4 v3, 0x1
-
-    invoke-interface {v1, v2, v3}, Landroid/content/SharedPreferences$Editor;->putBoolean(Ljava/lang/String;Z)Landroid/content/SharedPreferences$Editor;
-
-    move-result-object v1
-
-    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
-
+    :demo_cleanup_done
     return-void
 .end method
 
@@ -4304,6 +4202,11 @@
     invoke-virtual {v5, v6, v7}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 
     move-result-object v7
+
+    const-string v6, "seed_"
+    invoke-virtual {v7, v6}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
+    move-result v6
+    if-nez v6, :goto_1
 
     const-string v6, "title"
 

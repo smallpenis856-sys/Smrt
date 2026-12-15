@@ -11,7 +11,11 @@ This patch replaces the selected-date-only Schedule List rows with a Monday–Fr
 
 ## Google Calendar sync
 
-Google Calendar events appear here when the Google account's Calendar sync is enabled on Android, the calendar is visible, and this app has Calendar read permission. The always-visible footer requests permission when needed or re-queries the current week when tapped. That refresh reads the device calendar provider; it does not force a Google cloud sync or use a separate Google OAuth/API connection. If events are missing, check Android Settings → Accounts → Google → Account sync → Calendar, Google Calendar's calendar visibility, and the app's Calendar permission.
+Google Calendar events appear here when the Google account's Calendar sync is enabled on Android, the calendar is visible, and this app has Calendar read permission. The always-visible footer requests permission when needed; after Android returns from a successful permission grant, the grid automatically re-queries. Tapping Refresh Calendar also re-queries the current workweek. This reads the device calendar provider; it does not force a Google cloud sync or use a separate Google OAuth/API connection. If events are still missing, check Android Settings → Accounts → Google → Account sync → Calendar, Google Calendar's calendar visibility, and the app's Calendar permission.
+
+## To-do demo cleanup
+
+New installs no longer seed sample tasks. On an existing install, a one-time migration removes only reserved `seed_` demo task IDs from saved to-do data and preserves user-created tasks.
 
 ## Apply and assemble
 
@@ -28,8 +32,8 @@ The source APK is left untouched. The replacement files are for `smali_classes4`
 
 ## Signed build
 
-`SmartLauncher-SearchPolish-660325-weekly-grid-workweek-larger-signed.apk` is the roomier Monday–Friday build with the calendar refresh flow, signed with the same newly generated, unofficial key as the prior fresh-install build. It is signature-compatible with that modified build, but Android will reject it as an update over the official Smart Launcher because its signing certificate differs. Uninstalling the official app can erase its data and settings. The matching password-protected keystore is provided separately and is deliberately not committed to GitHub; keep it secure for future builds signed with this key.
+`SmartLauncher-SearchPolish-660325-weekly-grid-calendar-clean-signed.apk` includes automatic calendar refresh after permission is granted and removes seeded to-do demos. The release is signed with a password-protected local keystore at `.signing/weekly-grid-release.p12` (alias `weekly-grid-release`; password file `.signing/weekly-grid-release.password`); signing material is excluded from Git. Certificate SHA-256: `160a083df80f9172136b904342556446fc2da2c02a46459e39ac51b319ab5f32`. The prior keystore was not present in this workspace, so this release uses a new signing identity and cannot update either the official app or the earlier unofficial build in place. Uninstalling either can erase launcher settings and saved tasks; export/back up personal data before installing. Keep the keystore and its password secure for future builds signed with this identity.
 
 ## Verification status
 
-The patched tree assembled with Apktool 2.9.3. All four DEX files parsed with Androguard in the prior grid build; the latest build assembled successfully, APK ZIP integrity passed, and `apksigner` verified the APK with v2 and v3 signatures. This is static/build verification only: no Android runtime, visual, or device/install test was available. The original official signing key was not available.
+The patched tree assembled with Apktool 2.9.3. The release APK passed ZIP integrity, alignment, Androguard DEX parsing, and `apksigner` v2/v3 verification. This is static/build verification only: no Android runtime, visual, or device/install test was available. Calendar-provider access and permissions still depend on the device having synced, visible calendars and granting `READ_CALENDAR`.
