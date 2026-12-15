@@ -1,0 +1,188 @@
+--- a/smali/mw5.smali
++++ b/smali/mw5.smali
+@@ -5830,9 +5830,7 @@
+ 
+     move-object v0, v1
+ 
+-    const-string v1, "htspla"
+-
+-    const-string v1, "splash"
++    const-string v1, "customization"
+ 
+     move-object v4, v8
+ 
+--- a/smali_classes2/j5.smali
++++ b/smali_classes2/j5.smali
+@@ -769,16 +769,10 @@
+     return-object v6
+ 
+     :pswitch_3
+-    check-cast v10, Lwd7;
+-
+     check-cast v9, Lrb7;
+ 
+-    check-cast v8, Lvqa;
+-
+     check-cast v7, Lfv7;
+ 
+-    check-cast v0, Lcs4;
+-
+     move-object/from16 v11, p1
+ 
+     check-cast v11, Lsd7;
+@@ -787,54 +781,6 @@
+ 
+     new-instance v1, Lw51;
+ 
+-    const/4 v3, 0x5
+-
+-    invoke-direct {v1, v3, v10, v9}, Lw51;-><init>(ILjava/lang/Object;Ljava/lang/Object;)V
+-
+-    new-instance v3, Lw12;
+-
+-    const v4, 0x54757220
+-
+-    invoke-direct {v3, v1, v5, v4}, Lw12;-><init>(Ljava/lang/Object;ZI)V
+-
+-    const/16 v17, 0xfe
+-
+-    const-string v12, "phsssl"
+-
+-    const-string v12, "splash"
+-
+-    const/4 v13, 0x0
+-
+-    const/4 v14, 0x0
+-
+-    const/4 v15, 0x0
+-
+-    move-object/from16 v16, v3
+-
+-    move-object/from16 v16, v3
+-
+-    invoke-static/range {v11 .. v17}, Lj81;->i(Lsd7;Ljava/lang/String;Ljava/util/List;Les4;Les4;Lw12;I)V
+-
+-    new-instance v1, Lk5;
+-
+-    const/16 v3, 0x9
+-
+-    invoke-direct {v1, v8, v7, v9, v3}, Lk5;-><init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;I)V
+-
+-    new-instance v3, Lw12;
+-
+-    const v4, 0x2316c6c9
+-
+-    invoke-direct {v3, v1, v5, v4}, Lw12;-><init>(Ljava/lang/Object;ZI)V
+-
+-    const-string v12, "animated intro"
+-
+-    move-object/from16 v16, v3
+-
+-    invoke-static/range {v11 .. v17}, Lj81;->i(Lsd7;Ljava/lang/String;Ljava/util/List;Les4;Les4;Lw12;I)V
+-
+-    new-instance v1, Lw51;
+-
+     invoke-direct {v1, v2, v7, v9}, Lw51;-><init>(ILjava/lang/Object;Ljava/lang/Object;)V
+ 
+     new-instance v2, Lw12;
+@@ -843,33 +789,17 @@
+ 
+     invoke-direct {v2, v1, v5, v3}, Lw12;-><init>(Ljava/lang/Object;ZI)V
+ 
+-    const-string v12, "coimnttusozia"
++    const/16 v17, 0xfe
+ 
+     const-string v12, "customization"
+ 
+-    move-object/from16 v16, v2
+-
+-    move-object/from16 v16, v2
+-
+-    invoke-static/range {v11 .. v17}, Lj81;->i(Lsd7;Ljava/lang/String;Ljava/util/List;Les4;Les4;Lw12;I)V
+-
+-    new-instance v1, Lk5;
+-
+-    const/16 v2, 0xa
+-
+-    invoke-direct {v1, v0, v7, v9, v2}, Lk5;-><init>(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;I)V
+-
+-    new-instance v0, Lw12;
+-
+-    const v2, 0x7de98c87
+-
+-    invoke-direct {v0, v1, v5, v2}, Lw12;-><init>(Ljava/lang/Object;ZI)V
++    const/4 v13, 0x0
+ 
+-    const-string v12, "final"
++    const/4 v14, 0x0
+ 
+-    move-object/from16 v16, v0
++    const/4 v15, 0x0
+ 
+-    move-object/from16 v16, v0
++    move-object/from16 v16, v2
+ 
+     invoke-static/range {v11 .. v17}, Lj81;->i(Lsd7;Ljava/lang/String;Ljava/util/List;Les4;Les4;Lw12;I)V
+ 
+--- a/smali/fv7.smali
++++ b/smali/fv7.smali
+@@ -195,14 +195,6 @@
+ .method public final x()V
+     .locals 11
+ 
+-    const/4 v10, 0x5
+-
+-    const-string v0, "final"
+-
+-    iget-object v1, p0, Lfv7;->e:Lij9;
+-
+-    invoke-interface {v1, v0}, Lij9;->l(Ljava/lang/String;)V
+-
+     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+ 
+     move-result-wide v0
+--- a/smali/n90.smali
++++ b/smali/n90.smali
+@@ -2437,7 +2437,7 @@
+ 
+     move-result v1
+ 
+-    if-nez v1, :cond_36
++    if-nez v1, :cond_wu7_finish
+ 
+     iget-object v10, v9, Lginlemon/flower/onboarding/experimental/OnboardingActivity;->N:Lkotlinx/coroutines/CoroutineScope;
+ 
+@@ -2467,6 +2467,9 @@
+ 
+     invoke-virtual {v0, v1}, Lo56;->set(Ljava/lang/Object;)V
+ 
++    :cond_wu7_finish
++    invoke-virtual {v9}, Landroid/app/Activity;->finish()V
++
+     goto/16 :goto_24
+ 
+     :cond_30
+--- a/smali_classes2/cg1.smali
++++ b/smali_classes2/cg1.smali
+@@ -54,9 +54,7 @@
+     return-object v1
+ 
+     :pswitch_0
+-    const-string v0, "itseinaoadnr t"
+-
+-    const-string v0, "animated intro"
++    const-string v0, "customization"
+ 
+     const/4 v2, 0x0
+ 
+--- a/smali/lf1.smali
++++ b/smali/lf1.smali
+@@ -2509,7 +2509,7 @@
+ 
+     check-cast v0, Lwd7;
+ 
+-    const-string v1, "animated intro"
++    const-string v1, "customization"
+ 
+     invoke-static {v0, v1}, Lad7;->b(Lad7;Ljava/lang/String;)V
+ 

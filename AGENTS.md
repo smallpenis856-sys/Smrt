@@ -43,3 +43,21 @@ For any UI, glass control, folder, bar, popover, widget, or visual polish task i
 - **Rationed colour, sentence case, >= Regular font weights, 0.5dp hairlines, press states, and fallbacks** (software-canvas / reduced-transparency / pre-API-33 safe rendering).
 
 Source: xenitV1/liquid-glass-skill (MIT), commit 8cf508b, installed in `.claude/skills/apple-liquid-glass/`.
+
+---
+
+# Installed Reference Skills & Agents (`wshobson/agents`)
+
+Selected Markdown-only skills and role checklists relevant to Android APK patching, UI polish, debugging, and code review (no upstream scripts installed; consult alongside `ponytail` and `apple-liquid-glass` when applicable):
+
+- **Skills (`.claude/skills/`):**
+  - `mobile-android-design` (`SKILL.md` + `references/`) — Android Material 3 & navigation/component patterns (`ui-design`).
+  - `mobile-ios-design` (`SKILL.md` + `references/`) — iOS HIG & navigation/layout parity reference (`ui-design`).
+  - `interaction-design` (`SKILL.md` + `references/`) — microinteractions, motion curves, transitions, feedback (`ui-design`).
+  - `visual-design-foundations` (`SKILL.md` + `references/`) — typography, color systems, spacing, iconography (`ui-design`).
+  - `binary-analysis-patterns` (`SKILL.md` + `references/`) — disassembly, control-flow, and code-pattern analysis (`reverse-engineering`).
+- **Agent checklists (`.claude/agents/`):** `ui-designer.md`, `debugger.md`, `code-reviewer.md`, `security-auditor.md`, `architect-review.md`, `reverse-engineer.md`.
+
+In environments with native `.claude/` subagent loading, `.claude/agents/*.md` register directly; in single-agent chat runtimes (such as Arena.ai Agent Mode), read and apply the relevant checklist on demand as reference material without altering repo behavior rules above.
+
+Source: wshobson/agents (MIT), commit e66c24f, copied verbatim into `.claude/skills/` and `.claude/agents/` (update from upstream instead of editing by hand).
