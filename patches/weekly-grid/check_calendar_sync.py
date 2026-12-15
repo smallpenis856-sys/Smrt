@@ -71,7 +71,11 @@ assert '0x40a00000    # 5.0f' in block and '0x42300000    # 44.0f' in block
 assert '0x41400000    # 12.0f' in block and '0x41500000    # 13.0f' in block
 assert '0x40200000    # 2.5f' in stack
 assert '0x42800000    # 64.0f' in grid and '0x435c0000    # 220.0f' in grid
+event_time = grid[grid.index('.method private static formatEventTime('):grid.index('.end method', grid.index('.method private static formatEventTime('))]
+compact_time = grid[grid.index('.method private static compactTimeRange('):grid.index('.end method', grid.index('.method private static compactTimeRange('))]
+assert 'endTimeText:Ljava/lang/String;' in event_time and 'compactTimeRange' in event_time
+assert '" AM"' in compact_time and '" PM"' in compact_time and '"–"' in compact_time
 query = store[store.index('.method private queryCalendarEvents('):store.index('.end method', store.index('.method private queryCalendarEvents('))]
 assert 'Calendar;->add(II)V' in query and 'const-wide/32 v4, 0x5265c00' not in query
 assert 'visible = 1' not in query
-print("Static patch assertions passed: Calendar provider query/observer hooks, larger Monday-Friday grid, demo cleanup, and progress-ring removal. This is not an Android runtime sync test.")
+print("Static patch assertions passed: Calendar provider query/observer hooks, compact event time ranges, larger Monday-Friday grid, demo cleanup, and progress-ring removal. This is not an Android runtime sync test.")

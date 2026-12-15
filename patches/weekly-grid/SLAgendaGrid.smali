@@ -819,7 +819,7 @@
 .end method
 
 .method private static formatEventTime(Landroid/content/Context;Ljava/lang/Object;I)Ljava/lang/String;
-    .locals 8
+    .locals 5
 
     move-object/from16 v0, p0
     move-object/from16 v1, p1
@@ -835,28 +835,104 @@
     if-eqz v4, :event_time_done
     invoke-static {v0, v4}, LSLAgendaGrid;->formatTime(Landroid/content/Context;Ljava/lang/String;)Ljava/lang/String;
     move-result-object v4
-    invoke-virtual {v4}, Ljava/lang/String;->length()I
-    move-result v5
-    if-lez v5, :event_time_done
-    invoke-virtual {v3, v4}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-    move-result v5
-    if-nez v5, :event_time_done
-    invoke-virtual {v3}, Ljava/lang/String;->length()I
-    move-result v5
-    if-nez v5, :event_time_range
-    return-object v4
-
-    :event_time_range
-    new-instance v5, Ljava/lang/StringBuilder;
-    invoke-direct {v5, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-    const-string v6, " – "
-    invoke-virtual {v5, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-    move-result-object v5
-    invoke-virtual {v5, v4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-    move-result-object v5
-    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    invoke-static {v3, v4}, LSLAgendaGrid;->compactTimeRange(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
     move-result-object v3
 
     :event_time_done
     return-object v3
+.end method
+
+.method private static compactTimeRange(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+    .locals 8
+
+    if-eqz p0, :compact_return_end
+    if-eqz p1, :compact_return_start
+
+    invoke-virtual {p0}, Ljava/lang/String;->length()I
+    move-result v0
+    if-lez v0, :compact_return_end
+    invoke-virtual {p1}, Ljava/lang/String;->length()I
+    move-result v0
+    if-lez v0, :compact_return_start
+
+    const-string v0, "All day"
+    invoke-virtual {p0, v0}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v1
+    if-eqz v1, :compact_check_end_all_day
+    return-object p0
+
+    :compact_check_end_all_day
+    invoke-virtual {p1, v0}, Ljava/lang/String;->equalsIgnoreCase(Ljava/lang/String;)Z
+    move-result v1
+    if-eqz v1, :compact_strip_minutes
+    return-object p0
+
+    :compact_strip_minutes
+    const-string v0, ":00"
+    const-string v1, ""
+    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+    move-result-object v2
+    invoke-virtual {p1, v0, v1}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
+    move-result-object v3
+    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v4
+    if-eqz v4, :compact_check_am
+    return-object v2
+
+    :compact_check_am
+    const-string v0, " AM"
+    invoke-virtual {v2, v0}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+    move-result v4
+    if-eqz v4, :compact_check_pm
+    invoke-virtual {v3, v0}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+    move-result v4
+    if-eqz v4, :compact_separate_periods
+    goto :compact_same_period
+
+    :compact_check_pm
+    const-string v0, " PM"
+    invoke-virtual {v2, v0}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+    move-result v4
+    if-eqz v4, :compact_separate_periods
+    invoke-virtual {v3, v0}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z
+    move-result v4
+    if-eqz v4, :compact_separate_periods
+
+    :compact_same_period
+    invoke-virtual {v2}, Ljava/lang/String;->length()I
+    move-result v4
+    add-int/lit8 v4, v4, -0x3
+    const/4 v5, 0x0
+    invoke-virtual {v2, v5, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+    move-result-object v6
+    invoke-virtual {v3}, Ljava/lang/String;->length()I
+    move-result v4
+    add-int/lit8 v4, v4, -0x3
+    invoke-virtual {v3, v5, v4}, Ljava/lang/String;->substring(II)Ljava/lang/String;
+    move-result-object v7
+    new-instance v5, Ljava/lang/StringBuilder;
+    invoke-direct {v5, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    const-string v1, "–"
+    invoke-virtual {v5, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v2
+    return-object v2
+
+    :compact_separate_periods
+    new-instance v5, Ljava/lang/StringBuilder;
+    invoke-direct {v5, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+    const-string v1, "–"
+    invoke-virtual {v5, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;
+    invoke-virtual {v5}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+    move-result-object v2
+    return-object v2
+
+    :compact_return_end
+    return-object p1
+
+    :compact_return_start
+    return-object p0
 .end method
