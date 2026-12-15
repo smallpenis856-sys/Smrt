@@ -34,4 +34,12 @@ assert ':build_columns\n    move/from16 v11, v18\n    const/4 v12, 0x5' in grid
 assert 'const/4 v14, 0x4\n    if-le v13, v14, :span_end_ready' in grid
 assert 'const/16 v17, 0x4\n    sub-int v17, v17, v13' in grid
 assert 'ProgressRing' not in panel and 'renderDailyProgressRing' not in panel
-print("Calendar access, Monday-Friday grid, and progress-ring removal checks passed.")
+header = grid[grid.index('.method private static makeHeaderCell('):grid.index('.end method', grid.index('.method private static makeHeaderCell('))]
+block = grid[grid.index('.method private static makeBlock('):grid.index('.end method', grid.index('.method private static makeBlock('))]
+stack = grid[grid.index('.method private static addStackedBlock('):grid.index('.end method', grid.index('.method private static addStackedBlock('))]
+assert '0x40c00000    # 6.0f' in header
+assert '0x41300000    # 11.0f' in header and '0x41500000    # 13.0f' in header
+assert '0x40400000    # 3.0f' in block
+assert '0x41300000    # 11.0f' in block and '0x41400000    # 12.0f' in block
+assert '0x3fc00000    # 1.5f' in stack
+print("Calendar access, Monday-Friday grid, progress-ring removal, and larger grid checks passed.")

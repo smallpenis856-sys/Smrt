@@ -1,6 +1,6 @@
 # Weekly Schedule List grid (660325)
 
-This patch replaces the selected-date-only Schedule List rows with a compact Monday–Friday grid: five date columns, stacked color-coded event chips, and horizontally spanning bars for multi-day system-calendar events clipped to the workweek. The daily progress ring and its label are removed. The existing panel header, countdown/prayer content, background and outer styling, add row, interview and expense sections, and permission footer remain. The old duplicate week strip is hidden.
+This patch replaces the selected-date-only Schedule List rows with a Monday–Friday grid: five date columns, stacked color-coded event chips, and horizontally spanning bars for multi-day system-calendar events clipped to the workweek. Header/date text, event-chip text, padding, and spacing are slightly enlarged for a roomier, easier-to-read grid. The daily progress ring and its label are removed. The existing panel header, countdown/prayer content, background and outer styling, add row, interview and expense sections, and permission footer remain. The old duplicate week strip is hidden.
 
 ## Existing item paths
 
@@ -28,7 +28,7 @@ The source APK is left untouched. The replacement files are for `smali_classes4`
 
 ## Signed build
 
-`SmartLauncher-SearchPolish-660325-weekly-grid-workweek-signed.apk` is the Monday–Friday build with the calendar refresh flow, signed with the same newly generated, unofficial key as the prior fresh-install build. It is signature-compatible with that modified build, but Android will reject it as an update over the official Smart Launcher because its signing certificate differs. Uninstalling the official app can erase its data and settings. The matching password-protected keystore is provided separately and is deliberately not committed to GitHub; keep it secure for future builds signed with this key.
+`SmartLauncher-SearchPolish-660325-weekly-grid-workweek-larger-signed.apk` is the roomier Monday–Friday build with the calendar refresh flow, signed with the same newly generated, unofficial key as the prior fresh-install build. It is signature-compatible with that modified build, but Android will reject it as an update over the official Smart Launcher because its signing certificate differs. Uninstalling the official app can erase its data and settings. The matching password-protected keystore is provided separately and is deliberately not committed to GitHub; keep it secure for future builds signed with this key.
 
 ## Verification status
 
