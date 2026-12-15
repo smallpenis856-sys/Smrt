@@ -38,10 +38,6 @@
 
 .field private monthDayView:Landroid/widget/TextView;
 
-.field private progressLabelView:Landroid/widget/TextView;
-
-.field private progressRingView:LSLAgendaViews$ProgressRingView;
-
 .field private redDotView:LSLAgendaViews$RedDotView;
 
 .field private rootColumn:Landroid/widget/LinearLayout;
@@ -3049,75 +3045,6 @@
 
     iput v12, v8, Landroid/widget/LinearLayout$LayoutParams;->topMargin:I
 
-    .line 199
-    new-instance v12, LSLAgendaViews$ProgressRingView;
-
-    invoke-direct {v12, v1}, LSLAgendaViews$ProgressRingView;-><init>(Landroid/content/Context;)V
-
-    iput-object v12, v0, LSLAgendaPanel;->progressRingView:LSLAgendaViews$ProgressRingView;
-
-    const/high16 v12, 0x41700000    # 15.0f
-
-    .line 200
-    invoke-static {v1, v12}, LSLAgendaViews;->dp(Landroid/content/Context;F)I
-
-    move-result v12
-
-    .line 201
-    new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
-
-    invoke-direct {v3, v12, v12}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-
-    const/high16 v12, 0x40a00000    # 5.0f
-
-    .line 202
-    invoke-static {v1, v12}, LSLAgendaViews;->dp(Landroid/content/Context;F)I
-
-    move-result v12
-
-    invoke-virtual {v3, v12}, Landroid/widget/LinearLayout$LayoutParams;->setMarginEnd(I)V
-
-    .line 203
-    iget-object v12, v0, LSLAgendaPanel;->progressRingView:LSLAgendaViews$ProgressRingView;
-
-    invoke-virtual {v14, v12, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-
-    .line 205
-    new-instance v3, Landroid/widget/TextView;
-
-    invoke-direct {v3, v1}, Landroid/widget/TextView;-><init>(Landroid/content/Context;)V
-
-    iput-object v3, v0, LSLAgendaPanel;->progressLabelView:Landroid/widget/TextView;
-
-    .line 206
-    iget-object v3, v0, LSLAgendaPanel;->progressLabelView:Landroid/widget/TextView;
-
-    const/high16 v12, 0x41400000    # 12.0f
-
-    invoke-virtual {v3, v9, v12}, Landroid/widget/TextView;->setTextSize(IF)V
-
-    .line 207
-    iget-object v3, v0, LSLAgendaPanel;->progressLabelView:Landroid/widget/TextView;
-
-    invoke-virtual {v3, v5}, Landroid/widget/TextView;->setIncludeFontPadding(Z)V
-
-    .line 208
-    new-instance v3, Landroid/widget/LinearLayout$LayoutParams;
-
-    invoke-direct {v3, v13, v13}, Landroid/widget/LinearLayout$LayoutParams;-><init>(II)V
-
-    .line 210
-    invoke-static {v1, v11}, LSLAgendaViews;->dp(Landroid/content/Context;F)I
-
-    move-result v11
-
-    invoke-virtual {v3, v11}, Landroid/widget/LinearLayout$LayoutParams;->setMarginEnd(I)V
-
-    .line 211
-    iget-object v11, v0, LSLAgendaPanel;->progressLabelView:Landroid/widget/TextView;
-
-    invoke-virtual {v14, v11, v3}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-
     .line 213
     new-instance v3, Landroid/widget/TextView;
 
@@ -3638,8 +3565,17 @@
 
     iget v1, v1, LSLAgendaTheme;->textMuted:I
 
-    const-string v2, "Sync Calendar"
+    iget-object v3, p0, LSLAgendaPanel;->store:LSLAgendaStore;
+    invoke-virtual {v3}, LSLAgendaStore;->hasCalendarPermission()Z
+    move-result v3
+    if-eqz v3, :calendar_access_missing
+    const-string v2, "Refresh Calendar"
+    goto :calendar_button_label_ready
 
+    :calendar_access_missing
+    const-string v2, "Allow Calendar Access"
+
+    :calendar_button_label_ready
     invoke-direct {p0, p1, v2, v1}, LSLAgendaPanel;->makeFooterLink(Landroid/content/Context;Ljava/lang/String;I)Landroid/widget/TextView;
 
     move-result-object p1
@@ -5802,271 +5738,7 @@
     return-void
 .end method
 
-.method private renderDailyProgressRing()V
-    .locals 9
 
-    .line 294
-    iget-object v0, p0, LSLAgendaPanel;->progressRingView:LSLAgendaViews$ProgressRingView;
-
-    if-eqz v0, :cond_a
-
-    iget-object v0, p0, LSLAgendaPanel;->progressLabelView:Landroid/widget/TextView;
-
-    if-nez v0, :cond_0
-
-    goto/16 :goto_6
-
-    .line 295
-    :cond_0
-    iget-object v0, p0, LSLAgendaPanel;->store:LSLAgendaStore;
-
-    iget-object v1, p0, LSLAgendaPanel;->selectedDate:Ljava/util/Calendar;
-
-    invoke-virtual {v0, v1}, LSLAgendaStore;->getItemsForDate(Ljava/util/Calendar;)Ljava/util/List;
-
-    move-result-object v0
-
-    .line 296
-    iget-object v1, p0, LSLAgendaPanel;->store:LSLAgendaStore;
-
-    iget-object v2, p0, LSLAgendaPanel;->selectedDate:Ljava/util/Calendar;
-
-    iget-boolean v3, p0, LSLAgendaPanel;->showAllInterviews:Z
-
-    invoke-virtual {v1, v2, v3}, LSLAgendaStore;->getInterviewsForView(Ljava/util/Calendar;Z)Ljava/util/List;
-
-    move-result-object v1
-
-    const/4 v2, 0x0
-
-    move v3, v2
-
-    move v4, v3
-
-    move v5, v4
-
-    .line 300
-    :goto_0
-    invoke-interface {v0}, Ljava/util/List;->size()I
-
-    move-result v6
-
-    if-lt v3, v6, :cond_8
-
-    move v0, v2
-
-    .line 307
-    :goto_1
-    invoke-interface {v1}, Ljava/util/List;->size()I
-
-    move-result v3
-
-    if-lt v0, v3, :cond_6
-
-    .line 312
-    iget-object v0, p0, LSLAgendaPanel;->store:LSLAgendaStore;
-
-    invoke-virtual {v0}, LSLAgendaStore;->isShowProgressRing()Z
-
-    move-result v0
-
-    if-eqz v0, :cond_5
-
-    if-nez v4, :cond_1
-
-    goto :goto_5
-
-    .line 317
-    :cond_1
-    iget-object v0, p0, LSLAgendaPanel;->progressRingView:LSLAgendaViews$ProgressRingView;
-
-    invoke-virtual {v0, v2}, LSLAgendaViews$ProgressRingView;->setVisibility(I)V
-
-    .line 318
-    iget-object v0, p0, LSLAgendaPanel;->progressLabelView:Landroid/widget/TextView;
-
-    invoke-virtual {v0, v2}, Landroid/widget/TextView;->setVisibility(I)V
-
-    int-to-float v0, v5
-
-    int-to-float v1, v4
-
-    div-float/2addr v0, v1
-
-    const/high16 v1, 0x42c80000    # 100.0f
-
-    mul-float/2addr v1, v0
-
-    .line 321
-    invoke-static {v1}, Ljava/lang/Math;->round(F)I
-
-    move-result v1
-
-    .line 322
-    iget-object v2, p0, LSLAgendaPanel;->theme:LSLAgendaTheme;
-
-    iget-boolean v2, v2, LSLAgendaTheme;->isLight:Z
-
-    if-eqz v2, :cond_2
-
-    const/high16 v2, 0x1f000000
-
-    goto :goto_2
-
-    :cond_2
-    const v2, 0x2bffffff
-
-    :goto_2
-    const v3, -0xe057ab
-
-    if-ne v5, v4, :cond_3
-
-    move v6, v3
-
-    goto :goto_3
-
-    :cond_3
-    const v6, -0x1c57c5
-
-    .line 325
-    :goto_3
-    iget-object v7, p0, LSLAgendaPanel;->progressRingView:LSLAgendaViews$ProgressRingView;
-
-    invoke-virtual {v7, v0, v2, v6}, LSLAgendaViews$ProgressRingView;->configure(FII)V
-
-    .line 326
-    iget-object v0, p0, LSLAgendaPanel;->progressLabelView:Landroid/widget/TextView;
-
-    new-instance v2, Ljava/lang/StringBuilder;
-
-    invoke-static {v5}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
-
-    move-result-object v6
-
-    invoke-direct {v2, v6}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    const-string v6, "/"
-
-    invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    const-string v6, " \u2022 "
-
-    invoke-virtual {v2, v6}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
-
-    const-string v1, "%"
-
-    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    move-result-object v1
-
-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V
-
-    .line 327
-    iget-object v0, p0, LSLAgendaPanel;->progressLabelView:Landroid/widget/TextView;
-
-    if-ne v5, v4, :cond_4
-
-    goto :goto_4
-
-    :cond_4
-    iget-object v1, p0, LSLAgendaPanel;->theme:LSLAgendaTheme;
-
-    iget v3, v1, LSLAgendaTheme;->textMuted:I
-
-    :goto_4
-    invoke-virtual {v0, v3}, Landroid/widget/TextView;->setTextColor(I)V
-
-    .line 328
-    iget-object v0, p0, LSLAgendaPanel;->progressLabelView:Landroid/widget/TextView;
-
-    iget-object v1, p0, LSLAgendaPanel;->theme:LSLAgendaTheme;
-
-    iget-object v1, v1, LSLAgendaTheme;->fontSemiBold:Landroid/graphics/Typeface;
-
-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
-
-    return-void
-
-    .line 313
-    :cond_5
-    :goto_5
-    iget-object v0, p0, LSLAgendaPanel;->progressRingView:LSLAgendaViews$ProgressRingView;
-
-    const/16 v1, 0x8
-
-    invoke-virtual {v0, v1}, LSLAgendaViews$ProgressRingView;->setVisibility(I)V
-
-    .line 314
-    iget-object v0, p0, LSLAgendaPanel;->progressLabelView:Landroid/widget/TextView;
-
-    invoke-virtual {v0, v1}, Landroid/widget/TextView;->setVisibility(I)V
-
-    return-void
-
-    :cond_6
-    add-int/lit8 v4, v4, 0x1
-
-    .line 309
-    invoke-interface {v1, v0}, Ljava/util/List;->get(I)Ljava/lang/Object;
-
-    move-result-object v3
-
-    check-cast v3, LSLInterviewItem;
-
-    iget-boolean v3, v3, LSLInterviewItem;->completed:Z
-
-    if-eqz v3, :cond_7
-
-    add-int/lit8 v5, v5, 0x1
-
-    :cond_7
-    add-int/lit8 v0, v0, 0x1
-
-    goto/16 :goto_1
-
-    .line 301
-    :cond_8
-    invoke-interface {v0, v3}, Ljava/util/List;->get(I)Ljava/lang/Object;
-
-    move-result-object v6
-
-    check-cast v6, LSLAgendaItem;
-
-    .line 302
-    iget v7, v6, LSLAgendaItem;->type:I
-
-    const/4 v8, 0x2
-
-    if-ne v7, v8, :cond_9
-
-    iget-boolean v7, v6, LSLAgendaItem;->isSystemCalendar:Z
-
-    if-nez v7, :cond_9
-
-    add-int/lit8 v4, v4, 0x1
-
-    .line 304
-    iget-boolean v6, v6, LSLAgendaItem;->completed:Z
-
-    if-eqz v6, :cond_9
-
-    add-int/lit8 v5, v5, 0x1
-
-    :cond_9
-    add-int/lit8 v3, v3, 0x1
-
-    goto/16 :goto_0
-
-    :cond_a
-    :goto_6
-    return-void
-.end method
 
 .method private renderExpensesSection(Landroid/content/Context;)V
     .locals 16
@@ -7033,7 +6705,6 @@
     invoke-virtual {v0, v1}, Landroid/widget/TextView;->setTypeface(Landroid/graphics/Typeface;)V
 
     .line 290
-    invoke-direct {p0}, LSLAgendaPanel;->renderDailyProgressRing()V
 
     return-void
 .end method
@@ -7989,17 +7660,11 @@
     invoke-direct {p0, v0}, LSLAgendaPanel;->renderExpensesSection(Landroid/content/Context;)V
 
     :expenses_done
-    iget-object v1, p0, LSLAgendaPanel;->store:LSLAgendaStore;
-    invoke-virtual {v1}, LSLAgendaStore;->hasCalendarPermission()Z
-    move-result v1
-    if-nez v1, :utility_done
     iget-object v1, p0, LSLAgendaPanel;->listContainer:Landroid/widget/LinearLayout;
     invoke-direct {p0, v0}, LSLAgendaPanel;->buildUtilityFooter(Landroid/content/Context;)Landroid/view/View;
     move-result-object v0
     invoke-virtual {v1, v0}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;)V
 
-    :utility_done
-    invoke-direct {p0}, LSLAgendaPanel;->renderDailyProgressRing()V
     return-void
 .end method
 

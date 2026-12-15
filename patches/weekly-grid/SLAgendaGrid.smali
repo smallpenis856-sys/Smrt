@@ -13,11 +13,9 @@
     const-string v2, "Wed"
     const-string v3, "Thu"
     const-string v4, "Fri"
-    const-string v5, "Sat"
-    const-string v6, "Sun"
-    filled-new-array/range {v0 .. v6}, [Ljava/lang/String;
-    move-result-object v7
-    sput-object v7, LSLAgendaGrid;->DAYS:[Ljava/lang/String;
+    filled-new-array/range {v0 .. v4}, [Ljava/lang/String;
+    move-result-object v5
+    sput-object v5, LSLAgendaGrid;->DAYS:[Ljava/lang/String;
 
     const v0, 0xff2563eb
     const v1, 0xffb45309
@@ -93,7 +91,7 @@
     const/4 v13, 0x0
 
     :collect_days
-    const/4 v15, 0x7
+    const/4 v15, 0x5
     if-ge v13, v15, :days_collected
 
     invoke-virtual {v5}, Ljava/util/Calendar;->clone()Ljava/lang/Object;
@@ -124,7 +122,7 @@
     const/4 v13, 0x0
 
     :build_headers
-    const/4 v12, 0x7
+    const/4 v12, 0x5
     if-ge v13, v12, :headers_built
     invoke-virtual {v5}, Ljava/util/Calendar;->clone()Ljava/lang/Object;
     move-result-object v17
@@ -151,7 +149,7 @@
     move-object/from16 v27, v24
     invoke-virtual/range {v25 .. v27}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    const/4 v14, 0x6
+    const/4 v14, 0x4
     if-ge v13, v14, :no_header_separator
     move-object/from16 v22, v0
     move-object/from16 v23, v15
@@ -191,7 +189,7 @@
 
     :build_columns
     move/from16 v11, v18
-    const/4 v12, 0x7
+    const/4 v12, 0x5
     if-ge v11, v12, :columns_built
 
     invoke-interface {v10, v11}, Ljava/util/List;->get(I)Ljava/lang/Object;
@@ -243,7 +241,7 @@
     move-object/from16 v24, v13
     move-object/from16 v25, v19
     invoke-virtual/range {v23 .. v25}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
-    const/4 v14, 0x6
+    const/4 v14, 0x4
     move/from16 v11, v18
     if-ge v11, v14, :no_body_separator
     move-object/from16 v22, v0
@@ -671,7 +669,7 @@
     :span_start_ready
     invoke-static {v7, v11}, LSLAgendaStore;->daysBetween(Ljava/lang/String;Ljava/lang/String;)I
     move-result v13
-    const/4 v14, 0x6
+    const/4 v14, 0x4
     if-le v13, v14, :span_end_ready
     move v13, v14
     :span_end_ready
@@ -721,7 +719,7 @@
     invoke-virtual {v10, v11, v11, v11, v11}, Landroid/widget/LinearLayout$LayoutParams;->setMargins(IIII)V
     invoke-virtual {v14, v15, v10}, Landroid/widget/LinearLayout;->addView(Landroid/view/View;Landroid/view/ViewGroup$LayoutParams;)V
 
-    const/16 v17, 0x6
+    const/16 v17, 0x4
     sub-int v17, v17, v13
     if-lez v17, :span_no_trailing_space
     new-instance v15, Landroid/view/View;
