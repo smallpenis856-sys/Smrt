@@ -29,7 +29,7 @@ Take the first option that fully works:
 
 Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs, anything the user asked for.
 
-Source: DietrichGebert/ponytail (MIT), v5.3.3, commit ebd8654. Installed verbatim above; update from upstream instead of editing by hand.
+Source: DietrichGebert/ponytail (MIT), v5.4.0, commit c018488. Installed verbatim above; update from upstream instead of editing by hand.
 
 ---
 
