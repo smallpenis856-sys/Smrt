@@ -1,0 +1,7 @@
+# Active search: bordered circle behind the cross (660327)
+
+Based on the 660326 build (`SmartLauncher-SearchCross.apk`). Apply `search-panel-circle.patch` to its Apktool 2.9.3 decoded tree, set versionCode to 660327, rebuild, align and sign. The `menu_button` keeps its place, 40dp size, 8dp padding, `ic_close` icon and Preferences action; it only gains the new `search_cross_button_bg` oval background — a translucent dark disc with a 1dp light stroke — so the cross sits in a bordered circle like the reference screenshot instead of floating alone. No other layout or code changes.
+
+shortcut: the disc is a static translucent shape, not live wallpaper glass; upgrade to the native `Ltq6`/`Lnkb` renderer only if real refraction is requested.
+
+`check.py <decoded-signed-apk>` verifies the background, drawable shape/stroke, unchanged action and version. The signed APK was decoded and checked, all dex files are byte-identical to the 660326 build, ZIP alignment and v2/v3 signatures pass. No Android device or emulator was available, so the rendered border/disc over different wallpapers and themes needs on-device verification. Signed with a new local certificate (SHA-256 `0f359ddf2fe63543df41b3b4a0e805215cf9a7714a60e8d9cc5026092910a7f6`), not the 660326 certificate `5b8d2001fcffe835a186613149905b7272efd00e29755b3319c9b5b4a9945664`, because the previous local key was unavailable in this workspace; it cannot update 660326 in place. Back up, uninstall the old build, then install fresh. Local signing material is not committed to Git.
