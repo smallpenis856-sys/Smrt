@@ -1,0 +1,39 @@
+--- a/smali/ginlemon/flower/widgetUtils/compose/ViewWidgetComposableLayout.smali
++++ b/smali/ginlemon/flower/widgetUtils/compose/ViewWidgetComposableLayout.smali
+@@ -307,6 +307,8 @@
+ 
+     invoke-virtual {p0, v0}, Lginlemon/flower/widgetUtils/compose/ViewWidgetComposableLayout;->v(I)V
+ 
++    invoke-static {p0}, LSLChecklistView;->onAttach(Landroid/view/ViewGroup;)V
++
+     const/4 v2, 0x2
+ 
+     invoke-virtual {p0}, Lginlemon/flower/widgetUtils/compose/ViewWidgetComposableLayout;->t()V
+@@ -316,6 +318,8 @@
+ 
+     iput-object p1, p0, Lginlemon/flower/widgetUtils/compose/ViewWidgetComposableLayout;->E:Lcl5;
+ 
++    invoke-static {p0}, LSLChecklistView;->onAttach(Landroid/view/ViewGroup;)V
++
+     return-void
+ .end method
+ 
+@@ -713,8 +717,17 @@
+ .end method
+ 
+ .method public final t()V
+-    .locals 4
++    .locals 5
++
++    invoke-static {p0}, LSLChecklistView;->isActive(Landroid/view/ViewGroup;)Z
++
++    move-result v4
++
++    if-eqz v4, :sl_orig
++
++    return-void
+ 
++    :sl_orig
+     const/4 v3, 0x6
+ 
+     iget-object v0, p0, Lginlemon/flower/widgetUtils/compose/ViewWidgetComposableLayout;->J:Lp7b;
